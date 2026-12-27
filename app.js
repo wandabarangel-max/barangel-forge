@@ -13,6 +13,7 @@ import LINKS from './links.js';
 import {setupLab} from './lab.js';
 import {setupEngines} from './engines.js';
 import {createDemoMovie} from './demo-movie.js';
+import {createFilmDirector, starterFilm} from './film-director.js';
 
 const $ = id => document.getElementById(id);
 const view = $('view');
@@ -156,6 +157,7 @@ function stop() {
 
 const clock = new THREE.Clock();
 const demoMovie = createDemoMovie({THREE, scene, camera, orbit, renderer, grid, helper});
+const filmDirector = createFilmDirector({items,camera,orbit,onStatus: message => { $('directorStatus').textContent = message; }});
 let demoRecorder = null;
 let demoSavedPixelRatio = null;
 let demoVideoUrl = null;
@@ -170,6 +172,7 @@ renderer.setAnimationLoop(() => {
   });
   if (camRpm) camera.position.sub(orbit.target).applyAxisAngle(THREE.Object3D.DEFAULT_UP, camRpm*Math.PI/30*dt).add(orbit.target);
   orbit.update();
+  if (filmDirector.running) filmDirector.update(dt);
   if (demoMovie.running) {
     const finished = demoMovie.update(dt);
     $('demoStatus').textContent = demoRecorder
@@ -288,6 +291,30 @@ $('demoRecord').onclick = () => {
 };
 
 $('camOrbit').onclick = () => { camRpm = camRpm ? 0 : 3; };
+function setVisualMode(mode) {
+  const realistic = mode === 'realistic';
+  renderer.shadowMap.enabled = realistic;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, realistic ? 1.65 : 1.15));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = realistic ? 1.04 : 1.12;
+  scene.environmentIntensity = realistic ? 1.15 : .75;
+  document.querySelectorAll('[data-visual-mode]').forEach(b => b.classList.toggle('sel', b.dataset.visualMode === mode));
+  $('visualModeStatus').textContent = realistic
+    ? 'Realistic preview: PBR environment contribution, realtime shadows, ACES tone mapping and higher pixel density. For path-traced final frames, use Blender Cycles.'
+    : 'Render mode: reduced pixel density and disabled realtime shadows for faster mobile scene building.';
+  try { localStorage.setItem('forge-visual-mode', mode); } catch {}
+}
+document.querySelectorAll('[data-visual-mode]').forEach(b => b.onclick = () => setVisualMode(b.dataset.visualMode));
+setVisualMode(localStorage.getItem('forge-visual-mode') === 'realistic' ? 'realistic' : 'render');
+$('directorLoadSample').onclick = () => { $('directorScript').value = JSON.stringify(starterFilm,null,2); $('directorStatus').textContent = 'Sample script loaded. It directs the starter gears and camera.'; };
+$('directorLoadSample').click();
+$('directorPlay').onclick = () => {
+  try { stop(); filmDirector.load($('directorScript').value); filmDirector.start(); }
+  catch(error) { $('directorStatus').textContent = 'Director error: '+error.message; }
+};
+$('directorStop').onclick = () => filmDirector.stop();
+$('directorExport').onclick = () => download($('directorScript').value,'barAngel-film-script.json','application/json');
 $('rec').onclick = () => {
   if (!renderer.domElement.captureStream || !window.MediaRecorder) return alert('This browser cannot record. Try Chrome.');
   const chunks = [], rec = new MediaRecorder(renderer.domElement.captureStream(30));
