@@ -145,6 +145,17 @@ forge.keyframe("hero", 2, [3, 0, 0], [0, 180, 0])
 </section>
 
 <section id="tools" class="tab"></section>
+
+<section id="architecture" class="tab">
+  <div class="architecture-hero">
+    <div class="architecture-kicker">BARANGEL FORGE / SYSTEM MAP</div>
+    <h2>One workstation. Twelve connected layers.</h2>
+    <p>Explore the architecture that connects design, engineering, code, simulation and cinematic creation. Working capabilities are marked separately from planned expansions.</p>
+    <div class="architecture-stats"><span><b>12</b> system layers</span><span><b>6</b> active workspaces</span><span><b>1</b> shared project direction</span></div>
+  </div>
+  <div id="architectureGrid" class="architecture-grid" aria-live="polite"></div>
+  <div class="architecture-footer"><b>Build principle</b><p>Each layer has a clear responsibility and communicates through validated project data. New tools should extend the system without removing established workflows.</p><a href="ARCHITECTURE.md" target="_blank" rel="noopener">Read the complete architecture blueprint ↗</a></div>
+</section>
 </main>
 
 <nav>
@@ -154,7 +165,9 @@ forge.keyframe("hero", 2, [3, 0, 0], [0, 180, 0])
   <button data-tab="engines">Engines</button>
   <button data-tab="blender">Blender</button>
   <button data-tab="tools">Tools</button>
+  <button data-tab="architecture">System</button>
 </nav>
 <script type="module" src="app.js"></script>
+<script type="module" src="architecture.js"></script>
 </body>
 </html>
