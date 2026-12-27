@@ -132,7 +132,7 @@ function load(specs) {
 function autosave() { storageSet('forge-scene', JSON.stringify(serialise())); }
 
 // Commands from the AI (data only, never executed as code)
-export function runCommands(list) {
+function runCommands(list) {
   snapshot(); stop();
   let done = 0;
   for (const c of list.slice(0, 500)) {
