@@ -14,6 +14,7 @@ import {setupLab} from './lab.js';
 import {setupEngines} from './engines.js';
 import {createDemoMovie} from './demo-movie.js';
 import {createFilmDirector, starterFilm} from './film-director.js';
+import {setupEngineeringToolkit} from './engineering-toolkit.js';
 
 const $ = id => document.getElementById(id);
 const view = $('view');
@@ -433,6 +434,7 @@ $('mcpBase').value = localStorage.getItem('forge-mcp-base') || '';
 $('unpairForge')?.addEventListener('click', () => { forgeBridge?.close(); forgeBridge = null; setMcpStatus('Disconnected by user.'); });
 
 setupEngines();
+setupEngineeringToolkit();
 $('gpu').textContent = 'Checking your phone…';
 (async () => {
   const ok = !!(navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null));
