@@ -78,7 +78,7 @@ function add(c) {
   remove(id);
   const spec = {id, type:c.type, position:vec(c.position,[0,c.type==='terrain'||c.type==='water'?0:1,0]),
     rotation:vec(c.rotation,[0,0,0]), scale:vec(c.scale,[1,1,1]), color:c.color, params:c.params||{},
-    spin:c.spin||null, material:c.material||null, keys:Array.isArray(c.keys)?c.keys:[]};
+    spin:c.spin||null, material:c.material&&Number.isFinite(+c.material.roughness)&&Number.isFinite(+c.material.metalness)?{roughness:THREE.MathUtils.clamp(+c.material.roughness,0,1),metalness:THREE.MathUtils.clamp(+c.material.metalness,0,1)}:null, keys:Array.isArray(c.keys)?c.keys:[]};
   const obj = build(spec.type, spec.params, spec.color);
   if(spec.material)applyPBR(obj,spec.material);
   obj.userData.id = id;
