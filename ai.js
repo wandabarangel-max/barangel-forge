@@ -1,6 +1,6 @@
 import {TYPES} from './shapes.js';
 const $ = id => document.getElementById(id);
-const MODELS = {gemini:'gemini-3.8-flash', claude:'claude-sonnet-5-6', openai:'gpt-6.2-sol'};
+export const MODELS = {gemini:'gemini-3.8-flash', claude:'claude-sonnet-5-6', openai:'gpt-6.2-sol'};
 
 export const systemPrompt = scene => `You are the design assistant inside barAngel Forge, a phone 3D studio.
 Reply with a short explanation, then ONE \`\`\`json block: {"commands":[...]}.
@@ -24,7 +24,7 @@ export function extractCommands(text) {
   return null;
 }
 
-async function call(provider, model, key, system, user) {
+export async function call(provider, model, key, system, user) {
   let url, headers = {'content-type':'application/json'}, body, pick;
   if (provider === 'gemini') {
     url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;

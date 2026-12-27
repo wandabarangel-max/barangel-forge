@@ -17,5 +17,10 @@ pre{white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
 .card{display:block;text-decoration:none;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;background:#0f0a1b}
 .card b{color:var(--gold)}.card small{display:block}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px}
-nav button{flex:1;margin:0 3px}
+nav button{flex:1;margin:0 1px;padding:10px 2px;font-size:12px;min-width:0}
 @media(min-width:800px){.tab{max-width:900px;margin:auto}#view{height:60vh}}
+#editor{font:13px/1.5 ui-monospace,monospace;white-space:pre;tab-size:4}
+.term{background:#000;border-radius:8px;padding:8px;min-height:80px;font:12px/1.45 ui-monospace,monospace;color:#9df59d}
+#repl{width:100%;font-family:ui-monospace,monospace}
+canvas.sim{width:100%;background:#0f0a1b;border-radius:8px}
+.sl{display:block;margin:6px 0}.sl input{width:100%}

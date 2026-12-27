@@ -10,6 +10,8 @@ import {STLExporter} from 'three/addons/exporters/STLExporter.js';
 import {build, TYPES} from './shapes.js';
 import {setupAI} from './ai.js';
 import LINKS from './links.js';
+import {setupLab} from './lab.js';
+import {setupEngines} from './engines.js';
 
 const $ = id => document.getElementById(id);
 const view = $('view');
@@ -263,6 +265,13 @@ for (const [group, list] of Object.entries(LINKS)) {
 }
 
 setupAI({run: runCommands, scene: serialise, showStudio: () => tab('studio')});
+setupLab({build: runCommands});
+setupEngines();
+$('gpu').textContent = 'Checking your phone…';
+(async () => {
+  const ok = !!(navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null));
+  $('gpu').textContent = ok ? 'Your browser has WebGPU, so these may start.' : 'This browser has no WebGPU, so these will not run well. Try the latest Chrome, or use the cloud workshop above.';
+})();
 
 // restore last scene, or show a starter machine
 let saved = null; try { saved = JSON.parse(localStorage.getItem('forge-scene')); } catch {}

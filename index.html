@@ -85,13 +85,52 @@
   <div class="panel"><h3>Answer and code</h3><p id="status"></p><pre id="out"></pre><button id="copyOut">Copy</button></div>
 </section>
 
+<section id="code" class="tab">
+  <div class="panel">
+    <h3>Code Lab and AI Academy</h3>
+    <div class="bar"><select id="lesson"></select></div>
+    <p id="task" class="hint"></p>
+    <div class="bar">
+      <select id="lang" aria-label="Language"><option value="python">Python</option><option value="js">JavaScript</option><option value="c">C</option><option value="cpp">C++</option></select>
+      <button id="run">Run</button><button id="stopRun">Stop</button><button id="check">Check lesson</button><button id="review">Review</button><button id="hint">Hint</button>
+    </div>
+    <textarea id="editor" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <pre id="term" class="term" aria-live="polite"></pre>
+    <div class="bar"><input id="repl" placeholder=">>> Python terminal: type a line, press Enter" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+    <p class="hint">Python runs on your phone. <code>import forge</code> builds 3D parts in the Studio. NumPy downloads on first use. C and C++ are sent to the free Wandbox compiler, so keep private code out. Review uses the key from the AI tab, or copies the code for your AI app.</p>
+  </div>
+</section>
+
+<section id="engines" class="tab"></section>
+
+<section id="blender" class="tab">
+  <div class="panel">
+    <h3>Full Blender in the cloud (most reliable)</h3>
+    <p>Real desktop Blender, FreeCAD, OpenSCAD and Godot, controlled from your browser.</p>
+    <a class="card" href="https://codespaces.new/wandabarangel-max/barangel-forge" target="_blank" rel="noopener"><b>1. Start your workshop</b><small>Sign in to GitHub, choose the 2-core machine, tap Create. The first start takes several minutes.</small></a>
+    <p class="hint">2. When it finishes, open the <b>Ports</b> tab and open port <b>6080</b>. Password: <b>vscode</b>.<br>3. In the desktop, right-click for the menu, or type <code>blender</code> in the terminal.<br>4. Stop the codespace when you finish. The free allowance is about 60 hours a month on 2 cores. There is no graphics card, so rendering is slow.</p>
+    <a class="card" href="https://github.com/codespaces" target="_blank" rel="noopener"><b>My workshops</b><small>Reopen, stop or delete</small></a>
+  </div>
+  <div class="panel">
+    <h3>Blender inside the browser (experimental)</h3>
+    <p id="gpu" class="hint"></p>
+    <a class="card" href="https://developer.puter.com/labs/blender-web/" target="_blank" rel="noopener"><b>Blender Web by Puter</b><small>Runs on your device using WebGPU</small></a>
+    <a class="card" href="https://blendweb.client-side.app/" target="_blank" rel="noopener"><b>BlendWeb</b><small>A second port, also WebGPU</small></a>
+    <p class="hint">These are new community ports, not from the Blender Foundation. They are built for computers, so expect trouble with touch or memory on a phone. Turn your phone sideways and save often.</p>
+  </div>
+  <div class="panel"><h3>Bring work back</h3><p class="hint">In Blender choose File, Export, glTF (.glb). Then import that file in the Studio.</p></div>
+</section>
+
 <section id="tools" class="tab"></section>
 </main>
 
 <nav>
   <button data-tab="studio" class="sel">Studio</button>
-  <button data-tab="ai">AI Assistant</button>
-  <button data-tab="tools">Tools &amp; Movies</button>
+  <button data-tab="ai">AI</button>
+  <button data-tab="code">Code</button>
+  <button data-tab="engines">Engines</button>
+  <button data-tab="blender">Blender</button>
+  <button data-tab="tools">Tools</button>
 </nav>
 <script type="module" src="app.js"></script>
 </body>

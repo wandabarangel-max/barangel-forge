@@ -1,0 +1,21 @@
+name: Workshop check
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.devcontainer/**', '.github/workflows/workshop-check.yml']
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    container: debian:bookworm
+    timeout-minutes: 25
+    steps:
+      - run: apt-get update && apt-get install -y sudo curl ca-certificates git
+      - uses: actions/checkout@v4
+      - run: bash .devcontainer/setup.sh
+      - run: |
+          blender --background --python-expr "import bpy; bpy.ops.mesh.primitive_cube_add(); bpy.ops.export_scene.gltf(filepath='/tmp/t.glb')"
+          test -s /tmp/t.glb
+          godot --headless --version
+          command -v freecad openscad g++

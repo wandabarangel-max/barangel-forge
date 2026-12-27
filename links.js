@@ -14,7 +14,7 @@ export default {
   ["Open Source Ecology","https://www.opensourceecology.org/","Open machine designs"],
   ["PhET","https://phet.colorado.edu/","Physics simulations"]],
  "Blender": [
-  ["Blender","https://www.blender.org/","Desktop only: no official Android or web version"],
+  ["Blender","https://www.blender.org/","Official desktop download; see the Blender tab to use it on a phone"],
   ["Blender Studio films","https://studio.blender.org/films/","Free open movies"]],
  "Free animation and assets": [
   ["Mixamo","https://www.mixamo.com/","Character animations, free with Adobe account (not open source)"],
