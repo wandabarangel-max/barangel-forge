@@ -1,0 +1,36 @@
+name: Forge quality checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax-and-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse all JavaScript modules
+        shell: bash
+        run: |
+          set -e
+          while IFS= read -r file; do
+            echo "Checking $file"
+            node --input-type=module --check < "$file"
+          done < <(find . -path './.git' -prune -o -path './node_modules' -prune -o -name '*.js' -type f -print)
+      - name: Verify core UI hooks
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text()
+          required = ["view", "demoPlay", "demoRecord", "demoCodeExport", "demoStatus", "directorScript", "directorPlay", "engines", "tools"]
+          missing = [item for item in required if f'id="{item}"' not in html]
+          if missing:
+              raise SystemExit("Missing required UI IDs: " + ", ".join(missing))
+          PY
+      - name: Validate manifest JSON
+        run: python -c "import json; json.load(open('manifest.json'))"
