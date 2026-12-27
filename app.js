@@ -252,6 +252,12 @@ function tab(name) {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('sel', b.dataset.tab === name));
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
+$('codeOpenPreview').onclick = () => { tab('studio'); $('codePipelineStatus').textContent = 'Live scene preview opened. Press Play to inspect keyframes or Record video to capture the animation.'; };
+$('codeRecordPreview').onclick = () => {
+  tab('studio');
+  $('codePipelineStatus').textContent = 'Video capture started from the Studio viewport. The recording will download when the animation finishes.';
+  $('rec').click();
+};
 
 for (const [group, list] of Object.entries(LINKS)) {
   const d = document.createElement('div'); d.className = 'panel';
