@@ -59,14 +59,28 @@ function place(it) {
 function paint(obj, color) {
   obj.traverse(m => { if (m.isMesh && m.material.color) m.material.color.set(color); });
 }
+function applyPBR(obj, values) {
+  const roughness=THREE.MathUtils.clamp(Number(values.roughness),0,1);
+  const metalness=THREE.MathUtils.clamp(Number(values.metalness),0,1);
+  obj.traverse(mesh=>{
+    if(!mesh.isMesh||!mesh.material)return;
+    const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+    mats.forEach(material=>{
+      if('roughness' in material)material.roughness=roughness;
+      if('metalness' in material)material.metalness=metalness;
+      material.needsUpdate=true;
+    });
+  });
+}
 function add(c) {
   if (!TYPES.includes(c.type) || items.size >= 300) return null;
   const id = clean(c.id) || newId(c.type);
   remove(id);
   const spec = {id, type:c.type, position:vec(c.position,[0,c.type==='terrain'||c.type==='water'?0:1,0]),
     rotation:vec(c.rotation,[0,0,0]), scale:vec(c.scale,[1,1,1]), color:c.color, params:c.params||{},
-    spin:c.spin||null, keys:Array.isArray(c.keys)?c.keys:[]};
+    spin:c.spin||null, material:c.material||null, keys:Array.isArray(c.keys)?c.keys:[]};
   const obj = build(spec.type, spec.params, spec.color);
+  if(spec.material)applyPBR(obj,spec.material);
   obj.userData.id = id;
   const it = {spec, obj}; items.set(id, it); place(it); scene.add(obj);
   return id;
@@ -124,6 +138,7 @@ export function runCommands(list) {
     else if (c.op === 'update') {
       for (const k of ['position','rotation','scale']) s[k] = vec(c[k], s[k]);
       if (c.color && !s.imported) { s.color = c.color; paint(it.obj, c.color); }
+      if(c.material&&Number.isFinite(+c.material.roughness)&&Number.isFinite(+c.material.metalness)){s.material={roughness:THREE.MathUtils.clamp(+c.material.roughness,0,1),metalness:THREE.MathUtils.clamp(+c.material.metalness,0,1)};applyPBR(it.obj,s.material);}
       place(it);
     } else if (c.op === 'spin') s.spin = {axis:['x','y','z'].includes(c.axis)?c.axis:'y', rpm:+c.rpm||0};
     else if (c.op === 'keyframe') setKey(it, +c.time||0, vec(c.position,s.position), vec(c.rotation,s.rotation));
@@ -318,6 +333,15 @@ function setVisualMode(mode) {
 }
 document.querySelectorAll('[data-visual-mode]').forEach(b => b.onclick = () => setVisualMode(b.dataset.visualMode));
 setVisualMode(localStorage.getItem('forge-visual-mode') === 'realistic' ? 'realistic' : 'render');
+$('applyPBR').onclick = () => {
+  const it=items.get(selected);
+  if(!it)return $('pbrStatus').textContent='Select a scene object first.';
+  it.spec.material={roughness:+$('roughness').value,metalness:+$('metalness').value};
+  applyPBR(it.obj,it.spec.material);autosave();
+  $('pbrStatus').textContent='PBR material applied and saved with this scene object.';
+};
+$('roughness').oninput=()=>{$('roughnessValue').textContent=(+$('roughness').value).toFixed(2);};
+$('metalness').oninput=()=>{$('metalnessValue').textContent=(+$('metalness').value).toFixed(2);};
 $('directorLoadSample').onclick = () => { $('directorScript').value = JSON.stringify(starterFilm,null,2); $('directorStatus').textContent = 'Sample script loaded. It directs the starter gears and camera.'; };
 $('directorLoadSample').click();
 $('directorPlay').onclick = () => {
