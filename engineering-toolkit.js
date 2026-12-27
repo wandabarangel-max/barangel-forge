@@ -44,8 +44,12 @@ export function setupEngineeringToolkit(){
    wrap.append($("span",{},label+" ("+unit+")"),input);form.append(wrap);inputs[key]=input;
   });
   const calculate=()=>{
-   const values={};for(const [k,input] of Object.entries(inputs)){values[k]=Number(input.value);}
-   if(Object.values(values).some(v=>!Number.isFinite(v))){output.textContent="Enter valid numeric values in every field.";return;}
+   const values={};
+   for(const [k,input] of Object.entries(inputs)){
+    const value=Number(input.value),min=Number(input.min),max=Number(input.max);
+    if(!Number.isFinite(value)||value<min||value>max){output.textContent=input.previousElementSibling?.textContent+" must be between "+min+" and "+max+".";return;}
+    values[k]=value;
+   }
    try{output.textContent=activeTool.calc(values);}catch(e){output.textContent="Calculation error: "+e.message;}
   };
   Object.values(inputs).forEach(i=>i.addEventListener("input",calculate));
