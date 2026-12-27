@@ -19,3 +19,9 @@ jobs:
           test -s /tmp/t.glb
           godot --headless --version
           command -v freecad openscad g++
+      - name: Blender window opens without a graphics card
+        run: |
+          apt-get install -y --no-install-recommends xvfb xauth
+          printf 'import bpy\ndef go():\n    bpy.ops.wm.redraw_timer(type="DRAW_WIN_SWAP", iterations=3)\n    open("/tmp/gui.ok","w").write("ok")\n    bpy.ops.wm.quit_blender()\nbpy.app.timers.register(go, first_interval=3)\n' > /tmp/gui.py
+          timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" blender --python /tmp/gui.py
+          test -s /tmp/gui.ok
