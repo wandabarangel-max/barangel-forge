@@ -77,8 +77,8 @@ onmessage=async e=>{
   });
   let current = null;
   const key = () => 'forge-code-' + (current ? current.id : 'free-' + lang.value);
-  const STARTERS = {python:'import forge\nforge.add("gear", "g1", params={"teeth": 30, "module": 0.2})\nforge.spin("g1", 10)\nprint("Gear built")\n',
-    js:'console.log("Hello from JavaScript");\n', c:'#include <stdio.h>\nint main(void) {\n    printf("Hello from C\\n");\n    return 0;\n}\n',
+  const STARTERS = {python:'import forge\nforge.add("gear", "g1", params={"teeth": 30, "module": 0.2})\nforge.spin("g1", 10)\nforge.add("figure", "hero", position=[0, 0, 0])\nforge.keyframe("hero", 0, [0, 0, 0], [0, 0, 0])\nforge.keyframe("hero", 2, [2, 0, 0], [0, 180, 0])\nprint("Gear and animated figure created")\n',
+    js:'forge.add("figure", "hero", {position:[0,0,0]});\nforge.keyframe("hero", 0, [0,0,0], [0,0,0]);\nforge.keyframe("hero", 2, [2,0,0], [0,180,0]);\nconsole.log("Animated figure created — open Studio and press Play");\n', c:'#include <stdio.h>\nint main(void) {\n    printf("Hello from C\\n");\n    return 0;\n}\n',
     cpp:'#include <iostream>\nint main() {\n    std::cout << "Hello from C++" << std::endl;\n}\n'};
   function open() {
     current = pick.value === '' ? null : LESSONS[+pick.value];
