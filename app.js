@@ -17,6 +17,8 @@ import {createFilmDirector, starterFilm} from './film-director.js';
 import {setupEngineeringToolkit} from './engineering-toolkit.js';
 
 const $ = id => document.getElementById(id);
+const storageGet = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const storageSet = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 const view = $('view');
 const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -120,7 +122,7 @@ function load(specs) {
   [...items.values()].filter(i => !i.spec.imported).forEach(i => remove(i.spec.id));
   specs.forEach(add); autosave();
 }
-function autosave() { try { localStorage.setItem('forge-scene', JSON.stringify(serialise())); } catch {} }
+function autosave() { storageSet('forge-scene', JSON.stringify(serialise())); }
 
 // Commands from the AI (data only, never executed as code)
 export function runCommands(list) {
@@ -375,10 +377,10 @@ function setVisualMode(mode) {
   $('visualModeStatus').textContent = realistic
     ? 'Realistic preview: PBR environment contribution, realtime shadows, ACES tone mapping and higher pixel density. For path-traced final frames, use Blender Cycles.'
     : 'Render mode: reduced pixel density and disabled realtime shadows for faster mobile scene building.';
-  try { localStorage.setItem('forge-visual-mode', mode); } catch {}
+  storageSet('forge-visual-mode', mode);
 }
 document.querySelectorAll('[data-visual-mode]').forEach(b => b.onclick = () => setVisualMode(b.dataset.visualMode));
-setVisualMode(localStorage.getItem('forge-visual-mode') === 'realistic' ? 'realistic' : 'render');
+setVisualMode(storageGet('forge-visual-mode') === 'realistic' ? 'realistic' : 'render');
 $('applyPBR').onclick = () => {
   const it=items.get(selected);
   if(!it)return $('pbrStatus').textContent='Select a scene object first.';
@@ -487,7 +489,7 @@ $('pairForge')?.addEventListener('click', async () => {
     wsUrl.searchParams.set('sessionId', data.sessionId);
     wsUrl.searchParams.set('token', data.bridgeToken);
     forgeBridge = new WebSocket(wsUrl);
-    forgeBridge.onopen = () => { localStorage.setItem('forge-mcp-base', base); setMcpStatus('Connected. External AI agent can inspect and operate this Forge session.'); $('pairCode').value = ''; };
+    forgeBridge.onopen = () => { storageSet('forge-mcp-base', base); setMcpStatus('Connected. External AI agent can inspect and operate this Forge session.'); $('pairCode').value = ''; };
     forgeBridge.onclose = () => { forgeBridge = null; setMcpStatus('Disconnected from MCP server.'); };
     forgeBridge.onerror = () => setMcpStatus('Bridge connection failed. Check HTTPS/WSS deployment and server URL.');
     forgeBridge.onmessage = async event => {
@@ -516,7 +518,7 @@ $('pairForge')?.addEventListener('click', async () => {
   } catch (error) { setMcpStatus('Could not pair: ' + error.message); }
   finally { $('pairForge').disabled = false; }
 });
-$('mcpBase').value = localStorage.getItem('forge-mcp-base') || '';
+$('mcpBase').value = storageGet('forge-mcp-base') || '';
 $('unpairForge')?.addEventListener('click', () => { forgeBridge?.close(); forgeBridge = null; setMcpStatus('Disconnected by user.'); });
 
 setupEngines();
@@ -528,7 +530,7 @@ $('gpu').textContent = 'Checking your phone…';
 })();
 
 // restore last scene, or show a starter machine
-let saved = null; try { saved = JSON.parse(localStorage.getItem('forge-scene')); } catch {}
+let saved = null; try { saved = JSON.parse(storageGet('forge-scene')); } catch {}
 if (saved?.length) load(saved);
 else {
   add({type:'gear', id:'gearA', position:[-1.2,0.3,0], color:'#d4af37', params:{teeth:24, module:0.2}, spin:{axis:'y',rpm:8}});
