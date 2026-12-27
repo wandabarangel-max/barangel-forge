@@ -37,7 +37,7 @@ export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, h
   // Layered skyline. Windows are instanced to keep the scene responsive on phones.
   const windowGeo=new THREE.BoxGeometry(.22,.38,.05);
   const windowMat=mat('#d9c49b',.12,.3,{emissive:'#8c693e',emissiveIntensity:.65});
-  const windows=new THREE.InstancedMesh(windowGeo,windowMat,520);
+  const windows=new THREE.InstancedMesh(windowGeo,windowMat,1000);
   const windowDummy=new THREE.Object3D(); let windowIndex=0;
   for(let i=0;i<27;i++){
     const x=-36+(i%9)*9, z=-34+Math.floor(i/9)*12;
