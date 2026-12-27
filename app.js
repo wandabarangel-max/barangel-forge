@@ -301,10 +301,17 @@ $('pairForge')?.addEventListener('click', async () => {
         if (message.action === 'inspect') {
           respond({project:'barAngel Forge', scene:serialise(), selected, animation:{playing,time:t}, objectCount:items.size, importedObjectCount:[...items.values()].filter(i=>i.spec.imported).length});
         } else if (message.action === 'applyCommands') {
-          const count = runCommands(Array.isArray(message.payload?.commands) ? message.payload.commands : []);
-          respond({applied:count, total:message.payload?.commands?.length || 0, scene:serialise()});
+          const commands = Array.isArray(message.payload?.commands) ? message.payload.commands : [];
+          if (commands.some(c => ['clear','delete'].includes(c.op)) && !confirm('The connected AI agent wants to delete or clear scene objects. Allow this change?')) {
+            respond({approved:false, message:'User declined destructive scene changes.'}); return;
+          }
+          const count = runCommands(commands);
+          respond({approved:true, applied:count, total:commands.length, scene:serialise()});
         } else if (message.action === 'runCode') {
           if (!window.forgeExternalRun) throw new Error('Code Lab is not ready yet.');
+          if (!confirm('The connected AI agent wants to run code in the Forge Code Lab. Run it in the isolated browser worker?')) {
+            respond({approved:false, message:'User declined code execution.'}); return;
+          }
           const result = await window.forgeExternalRun(message.payload.language, message.payload.code);
           respond({result, scene:serialise()});
         } else respond({error:'Unknown Forge bridge action'});
