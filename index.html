@@ -83,6 +83,12 @@
     <button id="send">Send and build</button>
     <p class="hint">Gemini has a free tier. Claude and OpenAI keys are billed. Your key goes only to that provider. Never use this option on a shared phone.</p>
   </div>
+  <div class="panel">
+    <h3>Connect external AI agents</h3>
+    <p class="hint">Forge is being prepared to expose its project, scene, compiler and animation tools through a secure Model Context Protocol (MCP) server. Connect ChatGPT, Claude or other MCP-compatible clients to that server to let them inspect and operate Forge with your approval.</p>
+    <p class="hint">The reverse bridge lets Forge send the active project, files, build logs and preview state to a connected agent. It requires a deployed, authenticated Forge control server; this branch adds the integration contract and server starter, not a live hosted connection.</p>
+    <a href="https://github.com/wandabarangel-max/barangel-forge/tree/forge/ai-control-compilers/mcp-server" target="_blank" rel="noopener">MCP server source and setup</a>
+  </div>
   <div class="panel"><h3>Answer and code</h3><p id="status"></p><pre id="out"></pre><button id="copyOut">Copy</button></div>
 </section>
 
@@ -92,10 +98,11 @@
     <div class="bar"><select id="lesson"></select></div>
     <p id="task" class="hint"></p>
     <div class="bar">
-      <select id="lang" aria-label="Language"><option value="python">Python</option><option value="js">JavaScript</option><option value="c">C</option><option value="cpp">C++</option></select>
-      <button id="run">Run</button><button id="stopRun">Stop</button><button id="check">Check lesson</button><button id="review">Review</button><button id="hint">Hint</button>
+      <select id="lang" aria-label="Language"><option value="python">Python</option><option value="js">JavaScript</option><option value="c">C</option><option value="cpp">C++</option><option value="rust">Rust</option><option value="go">Go</option><option value="java">Java</option><option value="csharp">C#</option><option value="swift">Swift</option><option value="kotlin">Kotlin</option><option value="haskell">Haskell</option><option value="fortran">Fortran</option><option value="ruby">Ruby</option><option value="php">PHP</option><option value="perl">Perl</option><option value="lua">Lua</option><option value="scala">Scala</option></select>
+      <select id="compilerPick" aria-label="Compiler version"><option>Loading compiler catalog…</option></select>
+      <button id="run">Compile &amp; Run</button><button id="stopRun">Stop</button><button id="check">Check lesson</button><button id="review">Review</button><button id="hint">Hint</button>
     </div>
-    <textarea id="editor" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <label class="hint" for="stdin">Program input (stdin)</label><textarea id="stdin" rows="2" placeholder="Optional input for your program"></textarea><textarea id="editor" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
     <pre id="term" class="term" aria-live="polite"></pre>
     <div class="panel" id="codePipeline">
       <h3>Code → 3D scene → character animation → video</h3>
@@ -113,7 +120,7 @@ forge.keyframe("hero", 2, [3, 0, 0], [0, 180, 0])
 # Open Studio, press Play, then Record video</pre>
     </div>
     <div class="bar"><input id="repl" placeholder=">>> Python terminal: type a line, press Enter" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-    <p class="hint">Python runs on your phone. <code>import forge</code> builds 3D parts in the Studio. NumPy downloads on first use. C and C++ are sent to the free Wandbox compiler, so keep private code out. Review uses the key from the AI tab, or copies the code for your AI app.</p>
+    <p class="hint">Python runs locally in the browser using Pyodide; JavaScript runs in a worker. C, C++, Rust, Go, Java, C#, Swift, Kotlin, Haskell, Fortran, Ruby, PHP, Perl, Lua and other available languages can use the live Wandbox compiler catalogue. Public compiler services may retain or process submitted source: never submit secrets or private code. Review uses your connected AI provider.</p>
   </div>
 </section>
 
