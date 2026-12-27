@@ -183,6 +183,34 @@ const filmDirector = createFilmDirector({items,camera,orbit,onStatus: message =>
 let demoRecorder = null;
 let demoSavedPixelRatio = null;
 let demoVideoUrl = null;
+let demoAudio = null;
+function startDemoScore() {
+  if(!$('demoScoreToggle')?.checked) return null;
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass) return null;
+  try {
+    const context=new AudioContextClass();
+    const destination=context.createMediaStreamDestination();
+    const master=context.createGain();master.gain.value=.055;
+    const filter=context.createBiquadFilter();filter.type='lowpass';filter.frequency.value=760;filter.Q.value=.35;
+    filter.connect(master);master.connect(context.destination);master.connect(destination);
+    const voices=[55,82.41,110,164.81].map((frequency,index)=>{
+      const oscillator=context.createOscillator(),gain=context.createGain();
+      oscillator.type='sine';oscillator.frequency.value=frequency;gain.gain.value=index===0?.16:.095;
+      oscillator.connect(gain);gain.connect(filter);oscillator.start();
+      return {oscillator,gain};
+    });
+    const chords=[[55,82.41,110,164.81],[49,73.42,98,146.83],[41.2,61.74,82.41,123.47],[55,82.41,110,164.81]];
+    let chord=0;
+    const timer=setInterval(()=>{
+      chord=(chord+1)%chords.length;
+      voices.forEach((voice,i)=>voice.oscillator.frequency.setTargetAtTime(chords[chord][i],context.currentTime,3));
+    },30000);
+    context.resume().catch(()=>{});
+    return {stream:destination.stream,stop(){clearInterval(timer);voices.forEach(v=>{try{v.oscillator.stop();}catch{}});destination.stream.getTracks().forEach(t=>t.stop());context.close().catch(()=>{});}};
+  } catch { return null; }
+}
+function stopDemoScore(){if(demoAudio){demoAudio.stop();demoAudio=null;}}
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta();
   if (playing) { t += dt; if (t > duration()) t = 0; items.forEach(i => pose(i, t)); }
@@ -205,7 +233,7 @@ renderer.setAnimationLoop(() => {
     if (finished) {
       demoMovie.end();
       if (demoRecorder && demoRecorder.state !== 'inactive') demoRecorder.stop();
-      else $('demoStatus').textContent = '30-minute engineering film preview complete.';
+      else { stopDemoScore(); $('demoStatus').textContent = '30-minute engineering film preview complete.'; }
     }
   }
   renderer.render(scene, camera);
@@ -254,12 +282,12 @@ $('play').onclick = () => playing ? stop() : play();
 
 $('demoPlay').onclick = () => {
   if (demoRecorder) return;
-  stop(); filmDirector.stop(); demoMovie.begin();
+  stop(); filmDirector.stop(); demoMovie.begin(); demoAudio=startDemoScore();
   $('demoStatus').textContent = 'Playing the 30-minute, ten-chapter barAngel Forge engineering film.';
 };
 $('demoJumpChapter').onclick = () => {
   const seconds=Number($('demoChapter').value)||0;
-  if(!demoMovie.running){stop();filmDirector.stop();demoMovie.begin();}
+  if(!demoMovie.running){stop();filmDirector.stop();demoMovie.begin();demoAudio=startDemoScore();}
   demoMovie.seek(seconds);
   const chapter=Math.floor(seconds/180)+1;
   $('demoStatus').textContent='Jumped to chapter '+chapter+' at '+String(Math.floor(seconds/60)).padStart(2,'0')+':00.';
@@ -276,7 +304,7 @@ $('demoStop').onclick = () => {
   filmDirector.stop();
   if (demoMovie.running) demoMovie.end();
   if (demoRecorder && demoRecorder.state !== 'inactive') demoRecorder.stop();
-  else $('demoStatus').textContent = 'Cinematic preview stopped.';
+  else { stopDemoScore(); $('demoStatus').textContent = 'Cinematic preview stopped.'; }
 };
 $('demoRecord').onclick = () => {
   if (!renderer.domElement.captureStream || !window.MediaRecorder) {
@@ -289,8 +317,9 @@ $('demoRecord').onclick = () => {
   demoSavedPixelRatio = renderer.getPixelRatio();
   renderer.setPixelRatio(1);
   renderer.setSize(view.clientWidth, view.clientHeight, false);
-  demoMovie.begin();
-  const stream = renderer.domElement.captureStream(12);
+  demoMovie.begin(); demoAudio=startDemoScore();
+  const videoStream = renderer.domElement.captureStream(12);
+  const stream = new MediaStream([...videoStream.getVideoTracks(),...(demoAudio?.stream.getAudioTracks()||[])]);
   const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
     ? 'video/webm;codecs=vp9'
     : MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
@@ -302,7 +331,7 @@ $('demoRecord').onclick = () => {
     demoRecorder.onerror = () => { $('demoStatus').textContent = 'The browser stopped the recording unexpectedly.'; };
     demoRecorder.onstop = () => {
       demoMovie.end();
-      stream.getTracks().forEach(track => track.stop());
+      stream.getTracks().forEach(track => track.stop()); stopDemoScore();
       const blob = new Blob(chunks, {type:mimeType});
       if (blob.size) {
         if (demoVideoUrl) URL.revokeObjectURL(demoVideoUrl);
@@ -324,7 +353,7 @@ $('demoRecord').onclick = () => {
     demoRecorder.start(1000);
     $('demoStatus').textContent = 'Rendering 30-minute film… 00:00 / 30:00. This can create a large file; keep this tab open.';
   } catch (error) {
-    demoMovie.end(); stream.getTracks().forEach(track => track.stop());
+    demoMovie.end(); stream.getTracks().forEach(track => track.stop()); stopDemoScore();
     demoRecorder = null;
     if (demoSavedPixelRatio) { renderer.setPixelRatio(demoSavedPixelRatio); renderer.setSize(view.clientWidth,view.clientHeight,false); demoSavedPixelRatio=null; }
     $('demoStatus').textContent = 'Could not start video recording: ' + error.message;
