@@ -184,7 +184,7 @@ renderer.setAnimationLoop(() => {
     if (finished) {
       demoMovie.end();
       if (demoRecorder && demoRecorder.state !== 'inactive') demoRecorder.stop();
-      else $('demoStatus').textContent = '30-second cinematic preview complete.';
+      else $('demoStatus').textContent = '30-minute engineering film preview complete.';
     }
   }
   renderer.render(scene, camera);
@@ -235,6 +235,14 @@ $('demoPlay').onclick = () => {
   if (demoRecorder) return;
   stop(); demoMovie.begin();
   $('demoStatus').textContent = 'Playing the 30-minute, ten-chapter barAngel Forge engineering film.';
+};
+$('demoCodeExport').onclick = async () => {
+  try {
+    const response=await fetch('./demo-movie.js');
+    if(!response.ok) throw new Error('Film code could not be loaded.');
+    download(await response.text(),'barAngel-Forge-30-minute-film-source.js','text/javascript');
+    $('demoStatus').textContent='The complete 30-minute film source code has been exported.';
+  } catch(error) { $('demoStatus').textContent=error.message; }
 };
 $('demoStop').onclick = () => {
   if (demoMovie.running) demoMovie.end();
