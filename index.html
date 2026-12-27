@@ -50,14 +50,14 @@
     </div>
     <p class="hint">Animate your own scenes with keyframes, or run the fully scripted 30-second cinematic showcase below. The showcase builds its city, renewable-energy field, water plant, vehicle and mechanical engine directly in Three.js.</p>
     <div class="demo-movie-panel">
-      <div class="demo-movie-copy"><span class="demo-kicker">FORGE ORIGINAL / 00:30</span><h3>Engineering a brighter world</h3><p>A cinematic journey through an African-inspired future city, clean-energy systems, water infrastructure and precision machinery.</p></div>
-      <div class="bar demo-movie-actions"><button id="demoPlay" class="demo-primary">Preview 30-second film</button><button id="demoRecord">Render &amp; download movie</button><button id="demoStop">Stop</button></div>
-      <p id="demoStatus" class="hint" aria-live="polite">Ready. Render creates a real 30-second WebM video from the live 3D scene. Keep this tab open while it records.</p>
+      <div class="demo-movie-copy"><span class="demo-kicker">FORGE ORIGINAL / 30:00</span><h3>Engineering a brighter world</h3><p>A 30-minute, ten-chapter procedural engineering film: African future cities, architecture, solar and wind power, water systems, electric mobility, engines and the engineering process.</p></div>
+      <div class="bar demo-movie-actions"><button id="demoPlay" class="demo-primary">Play 30-minute film</button><button id="demoRecord">Render 30-minute movie</button><button id="demoStop">Stop</button></div>
+      <p id="demoStatus" class="hint" aria-live="polite">Ready. The 30-minute, ten-chapter film is generated live from the scripted 3D scene. Recording is optional and can require substantial phone storage; keep the browser open for the full duration.</p>
       <video id="demoFilmPreview" class="demo-film-preview" controls playsinline preload="metadata" hidden></video>
     </div>
     <div class="director-panel">
       <h3>Code Movie Director · Timeline Script</h3>
-      <p class="hint">Direct camera and object movements with ordered keyframes. Each track controls a scene object or the camera. Edit the script, load the sample, play the sequence and export the code.</p>
+      <p class="hint">Direct camera and object movements with ordered keyframes. The 30-minute film has ten scripted chapters; this shorter editable sample is for directing your own Studio objects. Export the code as JSON.</p>
       <textarea id="directorScript" rows="15" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
       <div class="bar"><button id="directorLoadSample">Load sample script</button><button id="directorPlay" class="demo-primary">Play directed movie</button><button id="directorStop">Stop</button><button id="directorExport">Export script</button></div>
       <p id="directorStatus" class="hint" aria-live="polite">Ready. Load a script to direct camera and object motion.</p>
@@ -71,7 +71,7 @@
       <label class="btn">Open project<input type="file" id="open" accept=".json" hidden></label>
       <button id="clear">New scene</button>
     </div>
-    <p class="hint">Animated characters downloaded from Mixamo or Quaternius play here after import. Imported files are not stored in saved projects.</p>
+    <p class="hint">Animated GLB/FBX characters can play imported animation clips. Imported assets are not embedded in project JSON yet.</p>
   </div>
 </section>
 
