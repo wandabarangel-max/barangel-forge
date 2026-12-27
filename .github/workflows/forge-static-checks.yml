@@ -28,3 +28,6 @@ jobs:
           grep -q 'id="pairForge"' index.html
           grep -q 'forge_apply_scene_commands' mcp-server/index.mjs
           test -s WORKBENCH_ARCHITECTURE.md
+          test -s ARCHITECTURE.md
+          grep -q 'id="architecture"' index.html
+          grep -q 'LAYER 12' architecture.js
