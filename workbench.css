@@ -137,3 +137,5 @@ nav button{flex:0 0 auto;white-space:nowrap;padding-inline:12px}
 .pbr-lab h4{margin:0 0 6px;color:#e8bd62}
 .pbr-lab label{display:grid;grid-template-columns:1fr auto;gap:6px;margin:8px 0;color:#d7d4c9;font-size:12px}
 .pbr-lab input{grid-column:1/-1;width:100%;accent-color:#d4af37}
+
+.chapter-jump{align-items:center;padding:8px 0}.chapter-jump label{font-size:12px;color:#e8bd62}.chapter-jump select{flex:1;min-width:180px}
