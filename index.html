@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0713">
+<title>barAngel Forge — 3D, Engineering &amp; Movie Studio</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<header><img src="icons/icon-192.png" alt=""><h1>barAngel <b>Forge</b></h1></header>
+
+<main>
+<section id="studio" class="tab on">
+  <div id="view"></div>
+  <div class="bar">
+    <select id="addType">
+      <option value="">+ Add…</option>
+      <optgroup label="Shapes"><option>box</option><option>sphere</option><option>cylinder</option><option>cone</option><option>torus</option><option>plane</option></optgroup>
+      <optgroup label="Engineering"><option>gear</option><option>shaft</option><option>pipe</option></optgroup>
+      <optgroup label="World"><option>terrain</option><option>water</option><option>tree</option><option>house</option><option>figure</option></optgroup>
+    </select>
+    <button data-mode="translate" class="sel">Move</button>
+    <button data-mode="rotate">Turn</button>
+    <button data-mode="scale">Size</button>
+    <button id="dup">Copy</button>
+    <button id="del">Delete</button>
+    <button id="undo">Undo</button>
+  </div>
+  <div class="bar">
+    <label>Colour <input type="color" id="color" value="#d4af37"></label>
+    <label>Spin rpm <input type="number" id="rpm" value="0" step="5"></label>
+    <span id="selName">Nothing selected</span>
+  </div>
+  <div class="panel">
+    <h3>Movie</h3>
+    <div class="bar">
+      <label>Time (s) <input type="number" id="time" value="0" min="0" step="1"></label>
+      <button id="key">Set keyframe</button>
+      <button id="play">Play</button>
+      <button id="camOrbit">Orbit camera</button>
+      <button id="rec">Record video</button>
+    </div>
+    <p class="hint">Select an object, set time 0, tap <i>Set keyframe</i>. Change the time, move it, tap again. Then Play or Record.</p>
+    <h3>Files</h3>
+    <div class="bar">
+      <label class="btn">Import GLB / FBX / STL<input type="file" id="import" accept=".glb,.fbx,.stl" hidden></label>
+      <button id="expGlb">Export GLB</button>
+      <button id="expStl">Export STL</button>
+      <button id="save">Save project</button>
+      <label class="btn">Open project<input type="file" id="open" accept=".json" hidden></label>
+      <button id="clear">New scene</button>
+    </div>
+    <p class="hint">Animated characters downloaded from Mixamo or Quaternius play here after import. Imported files are not stored in saved projects.</p>
+  </div>
+</section>
+
+<section id="ai" class="tab">
+  <div class="panel">
+    <h3>Design assistant</h3>
+    <textarea id="prompt" rows="4" placeholder="e.g. Build two meshing gears, 24 and 12 teeth, and make them turn"></textarea>
+    <p class="hint"><b>Free way (no key):</b> copy the request, paste it into your AI app, then paste its reply below.</p>
+    <div class="bar">
+      <button data-chat="https://claude.ai/new">Claude</button>
+      <button data-chat="https://chatgpt.com/">ChatGPT</button>
+      <button data-chat="https://gemini.google.com/app">Gemini</button>
+    </div>
+    <textarea id="reply" rows="4" placeholder="Paste the AI's reply here"></textarea>
+    <button id="apply">Build it in Studio</button>
+  </div>
+  <div class="panel">
+    <h3>Direct control (needs your own API key)</h3>
+    <div class="bar">
+      <select id="provider"><option value="gemini">Gemini</option><option value="claude">Claude</option><option value="openai">ChatGPT (OpenAI)</option></select>
+      <input id="model" aria-label="Model name">
+    </div>
+    <input id="apikey" type="password" placeholder="API key" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="remember"> Remember key on this phone</label>
+    <button id="send">Send and build</button>
+    <p class="hint">Gemini has a free tier. Claude and OpenAI keys are billed. Your key goes only to that provider. Never use this option on a shared phone.</p>
+  </div>
+  <div class="panel"><h3>Answer and code</h3><p id="status"></p><pre id="out"></pre><button id="copyOut">Copy</button></div>
+</section>
+
+<section id="tools" class="tab"></section>
+</main>
+
+<nav>
+  <button data-tab="studio" class="sel">Studio</button>
+  <button data-tab="ai">AI Assistant</button>
+  <button data-tab="tools">Tools &amp; Movies</button>
+</nav>
+<script type="module" src="app.js"></script>
+</body>
+</html>
