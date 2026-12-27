@@ -12,6 +12,7 @@ import {setupAI} from './ai.js';
 import LINKS from './links.js';
 import {setupLab} from './lab.js';
 import {setupEngines} from './engines.js';
+import {createDemoMovie} from './demo-movie.js';
 
 const $ = id => document.getElementById(id);
 const view = $('view');
@@ -151,6 +152,9 @@ function stop() {
 }
 
 const clock = new THREE.Clock();
+const demoMovie = createDemoMovie({THREE, scene, camera, orbit, renderer, grid, helper});
+let demoRecorder = null;
+let demoSavedPixelRatio = null;
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta();
   if (playing) { t += dt; if (t > duration()) t = 0; items.forEach(i => pose(i, t)); }
@@ -162,6 +166,17 @@ renderer.setAnimationLoop(() => {
   });
   if (camRpm) camera.position.sub(orbit.target).applyAxisAngle(THREE.Object3D.DEFAULT_UP, camRpm*Math.PI/30*dt).add(orbit.target);
   orbit.update();
+  if (demoMovie.running) {
+    const finished = demoMovie.update(dt);
+    $('demoStatus').textContent = demoRecorder
+      ? 'Rendering cinematic movie… ' + Math.min(30, Math.floor(demoMovie.time)) + ' / 30 seconds'
+      : 'Playing cinematic preview… ' + Math.min(30, Math.floor(demoMovie.time)) + ' / 30 seconds';
+    if (finished) {
+      demoMovie.end();
+      if (demoRecorder && demoRecorder.state !== 'inactive') demoRecorder.stop();
+      else $('demoStatus').textContent = '30-second cinematic preview complete.';
+    }
+  }
   renderer.render(scene, camera);
 });
 new ResizeObserver(() => {
@@ -205,6 +220,63 @@ $('color').onchange = e => { const it = items.get(selected); if (!it || it.spec.
 $('rpm').onchange = e => { const it = items.get(selected); if (!it) return; it.spec.spin = {axis: it.spec.type === 'gear' ? 'y' : it.spec.spin?.axis || 'y', rpm:+e.target.value||0}; autosave(); };
 $('key').onclick = () => { const it = items.get(selected); if (!it) return alert('Select an object first'); sync(selected); setKey(it, +$('time').value||0, it.spec.position, it.spec.rotation); autosave(); $('selName').textContent = `${selected}: ${it.spec.keys.length} keyframe(s)`; };
 $('play').onclick = () => playing ? stop() : play();
+
+$('demoPlay').onclick = () => {
+  if (demoRecorder) return;
+  stop(); demoMovie.begin();
+  $('demoStatus').textContent = 'Playing the 30-second barAngel Forge cinematic preview.';
+};
+$('demoStop').onclick = () => {
+  if (demoMovie.running) demoMovie.end();
+  if (demoRecorder && demoRecorder.state !== 'inactive') demoRecorder.stop();
+  else $('demoStatus').textContent = 'Cinematic preview stopped.';
+};
+$('demoRecord').onclick = () => {
+  if (!renderer.domElement.captureStream || !window.MediaRecorder) {
+    $('demoStatus').textContent = 'Video recording is not supported in this browser. Open Forge in the latest Chrome.';
+    return;
+  }
+  if (demoRecorder) return;
+  stop();
+  demoSavedPixelRatio = renderer.getPixelRatio();
+  renderer.setPixelRatio(1);
+  renderer.setSize(view.clientWidth, view.clientHeight, false);
+  demoMovie.begin();
+  const stream = renderer.domElement.captureStream(30);
+  const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+    ? 'video/webm;codecs=vp9'
+    : MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+      ? 'video/webm;codecs=vp8' : 'video/webm';
+  try {
+    demoRecorder = new MediaRecorder(stream, {mimeType, videoBitsPerSecond:4500000});
+    const chunks = [];
+    demoRecorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
+    demoRecorder.onerror = () => { $('demoStatus').textContent = 'The browser stopped the recording unexpectedly.'; };
+    demoRecorder.onstop = () => {
+      demoMovie.end();
+      stream.getTracks().forEach(track => track.stop());
+      const blob = new Blob(chunks, {type:mimeType});
+      if (blob.size) download(blob, 'barAngel-Forge-30-second-cinematic.webm', mimeType);
+      $('demoStatus').textContent = blob.size
+        ? 'Movie rendered: 30-second cinematic video downloaded as WebM.'
+        : 'The browser produced an empty recording. Try again with fewer open tabs.';
+      demoRecorder = null;
+      if (demoSavedPixelRatio) {
+        renderer.setPixelRatio(demoSavedPixelRatio);
+        renderer.setSize(view.clientWidth, view.clientHeight, false);
+        demoSavedPixelRatio = null;
+      }
+    };
+    demoRecorder.start(1000);
+    $('demoStatus').textContent = 'Rendering cinematic movie… 0 / 30 seconds. Keep this tab open.';
+  } catch (error) {
+    demoMovie.end(); stream.getTracks().forEach(track => track.stop());
+    demoRecorder = null;
+    if (demoSavedPixelRatio) { renderer.setPixelRatio(demoSavedPixelRatio); renderer.setSize(view.clientWidth,view.clientHeight,false); demoSavedPixelRatio=null; }
+    $('demoStatus').textContent = 'Could not start video recording: ' + error.message;
+  }
+};
+
 $('camOrbit').onclick = () => { camRpm = camRpm ? 0 : 3; };
 $('rec').onclick = () => {
   if (!renderer.domElement.captureStream || !window.MediaRecorder) return alert('This browser cannot record. Try Chrome.');
