@@ -42,22 +42,47 @@ onmessage=async e=>{
  catch(x) { show(x && x.stack || x); }
  postMessage({type:'done',cmds});
 }`;
-    const url = URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
-    worker = new Worker(url); URL.revokeObjectURL(url);
-    worker.onmessage = e => {
-      if (e.data?.type === 'out') return print(e.data.text);
-      if (e.data?.type === 'done') {
-        if (e.data.cmds?.length) print(`Built ${build(e.data.cmds)} scene items/operations. Open Studio to inspect the preview.`);
-        else print('Code finished. No Forge scene commands were generated.');
-        return;
-      }
-      print(String(e.data));
-    };
-    worker.postMessage(code);
-    // this worker is not reused for Python
-    const mine = worker; worker = null; setTimeout(() => mine.terminate(), 10000); jsWorker = mine;
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
+      const mine = new Worker(url); URL.revokeObjectURL(url);
+      jsWorker = mine;
+      let settled = false;
+      const finish = (fn, value) => {
+        if (settled) return;
+        settled = true;
+        mine.terminate();
+        if (jsWorker === mine) jsWorker = null;
+        fn(value);
+      };
+      mine.onmessage = e => {
+        if (e.data?.type === 'out') { print(e.data.text); return; }
+        if (e.data?.type === 'done') {
+          const commands = Array.isArray(e.data.cmds) ? e.data.cmds : [];
+          const applied = commands.length ? build(commands) : 0;
+          print(applied ? `Built ${applied} scene items/operations. Open Studio to inspect the preview.` : 'Code finished. No Forge scene commands were generated.');
+          const result = {ok:true, applied, commands};
+          onDone(result);
+          finish(resolve, result);
+          return;
+        }
+        print(String(e.data));
+      };
+      mine.onerror = event => {
+        const error = new Error(event.message || 'JavaScript worker failed.');
+        print(error.message);
+        finish(reject, error);
+      };
+      mine.postMessage(code);
+      setTimeout(() => finish(reject, new Error('JavaScript run timed out after 10 seconds.')), 10000);
+    });
   }
   let jsWorker = null;
+  window.forgeExternalRun = async (language, code) => {
+    if (typeof code !== 'string' || code.length > 50000) throw new Error('Code must be text under 50 KB.');
+    if (language === 'python') return await python(code);
+    if (language === 'js' || language === 'javascript') return await javascript(code);
+    throw new Error('External browser execution supports Python and JavaScript only.');
+  };
   let compilerCatalog = [];
   const compilerPick = $('compilerPick');
   const languageNames = {c:['c'],cpp:['c++','cpp'],rust:['rust'],go:['go'],java:['java'],csharp:['c#','csharp'],swift:['swift'],kotlin:['kotlin'],haskell:['haskell'],fortran:['fortran'],ruby:['ruby'],php:['php'],perl:['perl'],lua:['lua'],scala:['scala']};
