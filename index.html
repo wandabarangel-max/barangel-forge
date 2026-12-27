@@ -86,7 +86,7 @@
   <div class="panel">
     <h3>Connect external AI agents</h3>
     <p class="hint">Forge is being prepared to expose its project, scene, compiler and animation tools through a secure Model Context Protocol (MCP) server. Connect ChatGPT, Claude or other MCP-compatible clients to that server to let them inspect and operate Forge with your approval.</p>
-    <p class="hint">The reverse bridge lets Forge send the active project, files, build logs and preview state to a connected agent. It requires a deployed, authenticated Forge control server; this branch adds the integration contract and server starter, not a live hosted connection.</p>
+    <div class="bar"><input id="mcpBase" placeholder="https://your-forge-mcp.example.com" aria-label="Forge MCP server URL"><input id="pairCode" inputmode="numeric" maxlength="6" placeholder="6-digit pairing code" aria-label="Pairing code"><button id="pairForge">Connect agent</button><button id="unpairForge">Disconnect</button></div><p id="mcpStatus" class="hint" aria-live="polite">Not connected. You must deploy and configure the MCP server first.</p><p class="hint">The bridge sends the active scene to the external AI client and lets that client apply scene commands or run code in Forge. You choose which agent to connect and can disconnect at any time.</p>
     <a href="https://github.com/wandabarangel-max/barangel-forge/tree/forge/ai-control-compilers/mcp-server" target="_blank" rel="noopener">MCP server source and setup</a>
   </div>
   <div class="panel"><h3>Answer and code</h3><p id="status"></p><pre id="out"></pre><button id="copyOut">Copy</button></div>
