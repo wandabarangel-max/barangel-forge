@@ -106,3 +106,21 @@ nav button{flex:0 0 auto;white-space:nowrap;padding-inline:12px}
 #directorScript{width:100%;min-height:260px;background:#07121d;color:#c8e9df;border:1px solid #36566a;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
 #directorStatus{min-height:22px}
 @media(max-width:560px){.visual-mode-switch{display:grid;grid-template-columns:1fr}.director-panel{padding:12px}}
+
+/* Engineering tool-in-tool workstation */
+.engineering-toolkit{margin-top:18px;padding:14px;background:linear-gradient(145deg,#191729,#101c29);border-color:#6b5834}
+.engineering-toolkit>h3{font-size:18px}
+.toolbox-nav,.toolbox-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.toolbox-nav button,.toolbox-tabs button{font-size:12px}
+.toolbox-card{padding:14px;border:1px solid #51466b;border-radius:12px;background:rgba(5,12,22,.68)}
+.toolbox-card h4{margin:0 0 6px;color:#f0c86f;font-size:16px}
+.toolbox-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.toolbox-field{display:flex;flex-direction:column;gap:5px;color:#d7c99f;font-size:12px}
+.toolbox-field input{width:100%;min-width:0}
+.toolbox-output{background:#050b12;border:1px solid #294352;border-radius:9px;padding:12px;color:#bfe9d9;min-height:112px;margin-top:12px;font:13px/1.6 ui-monospace,monospace}
+.toolbox-disclaimer{font-size:11px;color:#a99fc0;margin-bottom:0}
+.demo-movie-panel{border:1px solid #78613a;border-radius:14px;padding:14px;background:linear-gradient(135deg,#1d2230,#101824)}
+.demo-movie-copy h3{font-size:18px}
+.demo-kicker{font-size:11px;letter-spacing:.14em;color:#e8bd62}
+#demoFilmPreview{width:100%;max-height:60vh;background:#000;border-radius:12px}
+@media(max-width:560px){.toolbox-nav,.toolbox-tabs{display:grid;grid-template-columns:1fr 1fr}.toolbox-card{padding:10px}.toolbox-fields{grid-template-columns:1fr}}
