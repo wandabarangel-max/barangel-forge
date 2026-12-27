@@ -1,0 +1,33 @@
+name: Forge static checks
+on:
+  push:
+    branches: [main, "forge/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript module syntax
+        run: |
+          for f in app.js ai.js engines.js lab.js lessons.js links.js pyworker.js shapes.js mcp-server/index.mjs; do
+            node --check "$f"
+          done
+      - name: Check required workbench elements
+        run: |
+          grep -q 'id="codeOpenPreview"' index.html
+          grep -q 'id="codeRecordPreview"' index.html
+          grep -q 'workbench.css' index.html
+          grep -q 'id="compilerPick"' index.html
+          grep -q 'id="pairForge"' index.html
+          grep -q 'forge_apply_scene_commands' mcp-server/index.mjs
+          test -s WORKBENCH_ARCHITECTURE.md
+          test -s ARCHITECTURE.md
+          grep -q 'id="architecture"' index.html
+          grep -q 'n:"12"' architecture.js

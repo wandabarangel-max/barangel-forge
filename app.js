@@ -252,6 +252,12 @@ function tab(name) {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('sel', b.dataset.tab === name));
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
+$('codeOpenPreview').onclick = () => { tab('studio'); $('codePipelineStatus').textContent = 'Live scene preview opened. Press Play to inspect keyframes or Record video to capture the animation.'; };
+$('codeRecordPreview').onclick = () => {
+  tab('studio');
+  $('codePipelineStatus').textContent = 'Video capture started from the Studio viewport. The recording will download when the animation finishes.';
+  $('rec').click();
+};
 
 for (const [group, list] of Object.entries(LINKS)) {
   const d = document.createElement('div'); d.className = 'panel';
@@ -266,6 +272,57 @@ for (const [group, list] of Object.entries(LINKS)) {
 
 setupAI({run: runCommands, scene: serialise, showStudio: () => tab('studio')});
 setupLab({build: runCommands});
+
+// Pair this live browser with a separately deployed Forge MCP server.
+// The short-lived pairing code is exchanged for a per-browser bridge token.
+let forgeBridge = null;
+const mcpStatus = $('mcpStatus');
+const setMcpStatus = message => { if (mcpStatus) mcpStatus.textContent = message; };
+$('pairForge')?.addEventListener('click', async () => {
+  const base = $('mcpBase').value.trim().replace(/\/$/, '');
+  const code = $('pairCode').value.trim();
+  if (!base || !/^\d{6}$/.test(code)) return setMcpStatus('Enter the MCP server URL and six-digit pairing code.');
+  $('pairForge').disabled = true; setMcpStatus('Pairing with Forge MCP server…');
+  try {
+    const response = await fetch(base + '/pair/claim', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({code})});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Pairing failed');
+    const wsUrl = new URL(data.websocket);
+    wsUrl.searchParams.set('sessionId', data.sessionId);
+    wsUrl.searchParams.set('token', data.bridgeToken);
+    forgeBridge = new WebSocket(wsUrl);
+    forgeBridge.onopen = () => { localStorage.setItem('forge-mcp-base', base); setMcpStatus('Connected. External AI agent can inspect and operate this Forge session.'); $('pairCode').value = ''; };
+    forgeBridge.onclose = () => { forgeBridge = null; setMcpStatus('Disconnected from MCP server.'); };
+    forgeBridge.onerror = () => setMcpStatus('Bridge connection failed. Check HTTPS/WSS deployment and server URL.');
+    forgeBridge.onmessage = async event => {
+      let message; try { message = JSON.parse(event.data); } catch { return; }
+      const respond = result => forgeBridge?.readyState === WebSocket.OPEN && forgeBridge.send(JSON.stringify({id:message.id,result}));
+      try {
+        if (message.action === 'inspect') {
+          respond({project:'barAngel Forge', scene:serialise(), selected, animation:{playing,time:t}, objectCount:items.size, importedObjectCount:[...items.values()].filter(i=>i.spec.imported).length});
+        } else if (message.action === 'applyCommands') {
+          const commands = Array.isArray(message.payload?.commands) ? message.payload.commands : [];
+          if (commands.some(c => ['clear','delete'].includes(c.op)) && !confirm('The connected AI agent wants to delete or clear scene objects. Allow this change?')) {
+            respond({approved:false, message:'User declined destructive scene changes.'}); return;
+          }
+          const count = runCommands(commands);
+          respond({approved:true, applied:count, total:commands.length, scene:serialise()});
+        } else if (message.action === 'runCode') {
+          if (!window.forgeExternalRun) throw new Error('Code Lab is not ready yet.');
+          if (!confirm('The connected AI agent wants to run code in the Forge Code Lab. Run it in the isolated browser worker?')) {
+            respond({approved:false, message:'User declined code execution.'}); return;
+          }
+          const result = await window.forgeExternalRun(message.payload.language, message.payload.code);
+          respond({result, scene:serialise()});
+        } else respond({error:'Unknown Forge bridge action'});
+      } catch (error) { respond({error:error.message}); }
+    };
+  } catch (error) { setMcpStatus('Could not pair: ' + error.message); }
+  finally { $('pairForge').disabled = false; }
+});
+$('mcpBase').value = localStorage.getItem('forge-mcp-base') || '';
+$('unpairForge')?.addEventListener('click', () => { forgeBridge?.close(); forgeBridge = null; setMcpStatus('Disconnected by user.'); });
+
 setupEngines();
 $('gpu').textContent = 'Checking your phone…';
 (async () => {

@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="workbench.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -82,6 +83,12 @@
     <button id="send">Send and build</button>
     <p class="hint">Gemini has a free tier. Claude and OpenAI keys are billed. Your key goes only to that provider. Never use this option on a shared phone.</p>
   </div>
+  <div class="panel">
+    <h3>Connect external AI agents</h3>
+    <p class="hint">Connect this Forge browser to your self-hosted Model Context Protocol (MCP) server. In ChatGPT, Claude or another MCP-compatible client, call forge_pair_browser, then enter the one-time code below.</p>
+    <div class="bar"><input id="mcpBase" placeholder="https://your-forge-mcp.example.com" aria-label="Forge MCP server URL"><input id="pairCode" inputmode="numeric" maxlength="6" placeholder="6-digit pairing code" aria-label="Pairing code"><button id="pairForge">Connect agent</button><button id="unpairForge">Disconnect</button></div><p id="mcpStatus" class="hint" aria-live="polite">Not connected. You must deploy and configure the MCP server first.</p><p class="hint">The bridge sends the active scene to the external AI client and lets that client apply scene commands or run code in Forge. You choose which agent to connect and can disconnect at any time.</p>
+    <a href="https://github.com/wandabarangel-max/barangel-forge/tree/forge/ai-control-compilers/mcp-server" target="_blank" rel="noopener">MCP server source and setup</a>
+  </div>
   <div class="panel"><h3>Answer and code</h3><p id="status"></p><pre id="out"></pre><button id="copyOut">Copy</button></div>
 </section>
 
@@ -91,13 +98,29 @@
     <div class="bar"><select id="lesson"></select></div>
     <p id="task" class="hint"></p>
     <div class="bar">
-      <select id="lang" aria-label="Language"><option value="python">Python</option><option value="js">JavaScript</option><option value="c">C</option><option value="cpp">C++</option></select>
-      <button id="run">Run</button><button id="stopRun">Stop</button><button id="check">Check lesson</button><button id="review">Review</button><button id="hint">Hint</button>
+      <select id="lang" aria-label="Language"><option value="python">Python</option><option value="js">JavaScript</option><option value="c">C</option><option value="cpp">C++</option><option value="rust">Rust</option><option value="go">Go</option><option value="java">Java</option><option value="csharp">C#</option><option value="swift">Swift</option><option value="kotlin">Kotlin</option><option value="haskell">Haskell</option><option value="fortran">Fortran</option><option value="ruby">Ruby</option><option value="php">PHP</option><option value="perl">Perl</option><option value="lua">Lua</option><option value="scala">Scala</option></select>
+      <select id="compilerPick" aria-label="Compiler version"><option>Loading compiler catalog…</option></select>
+      <button id="run">Compile &amp; Run</button><button id="stopRun">Stop</button><button id="check">Check lesson</button><button id="review">Review</button><button id="hint">Hint</button>
     </div>
-    <textarea id="editor" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <label class="hint" for="stdin">Program input (stdin)</label><textarea id="stdin" rows="2" placeholder="Optional input for your program"></textarea><textarea id="editor" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
     <pre id="term" class="term" aria-live="polite"></pre>
+    <div class="panel" id="codePipeline">
+      <h3>Code → 3D scene → character animation → video</h3>
+      <p class="hint">Write Python or JavaScript to create objects, set actor positions, define keyframes and animate a scene. Run the code to send the generated scene commands into the live Studio viewport. Import a rigged GLB/FBX character to use its included animation clips. Then preview, play and record the scene as a video.</p>
+      <div class="bar">
+        <button id="codeOpenPreview" type="button">Open live 3D preview</button>
+        <button id="codeRecordPreview" type="button">Record preview video</button>
+      </div>
+      <p id="codePipelineStatus" class="hint" aria-live="polite">Python and JavaScript can create and animate Forge scene objects. Character rig editing and a multi-track film timeline are planned extensions.</p>
+      <pre class="term" aria-label="Animation script example"># Python: animate a character or object named hero
+import forge
+forge.add("figure", "hero", position=[0, 0, 0])
+forge.keyframe("hero", 0, [0, 0, 0], [0, 0, 0])
+forge.keyframe("hero", 2, [3, 0, 0], [0, 180, 0])
+# Open Studio, press Play, then Record video</pre>
+    </div>
     <div class="bar"><input id="repl" placeholder=">>> Python terminal: type a line, press Enter" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-    <p class="hint">Python runs on your phone. <code>import forge</code> builds 3D parts in the Studio. NumPy downloads on first use. C and C++ are sent to the free Wandbox compiler, so keep private code out. Review uses the key from the AI tab, or copies the code for your AI app.</p>
+    <p class="hint">Python runs locally in the browser using Pyodide; JavaScript runs in a worker. C, C++, Rust, Go, Java, C#, Swift, Kotlin, Haskell, Fortran, Ruby, PHP, Perl, Lua and other available languages can use the live Wandbox compiler catalogue. Public compiler services may retain or process submitted source: never submit secrets or private code. Review uses your connected AI provider.</p>
   </div>
 </section>
 
@@ -122,6 +145,17 @@
 </section>
 
 <section id="tools" class="tab"></section>
+
+<section id="architecture" class="tab">
+  <div class="architecture-hero">
+    <div class="architecture-kicker">BARANGEL FORGE / SYSTEM MAP</div>
+    <h2>One workstation. Twelve connected layers.</h2>
+    <p>Explore the architecture that connects design, engineering, code, simulation and cinematic creation. Working capabilities are marked separately from planned expansions.</p>
+    <div class="architecture-stats"><span><b>12</b> system layers</span><span><b>6</b> active workspaces</span><span><b>1</b> shared project direction</span></div>
+  </div>
+  <div id="architectureGrid" class="architecture-grid" aria-live="polite"></div>
+  <div class="architecture-footer"><b>Build principle</b><p>Each layer has a clear responsibility and communicates through validated project data. New tools should extend the system without removing established workflows.</p><a href="ARCHITECTURE.md" target="_blank" rel="noopener">Read the complete architecture blueprint ↗</a></div>
+</section>
 </main>
 
 <nav>
@@ -131,7 +165,9 @@
   <button data-tab="engines">Engines</button>
   <button data-tab="blender">Blender</button>
   <button data-tab="tools">Tools</button>
+  <button data-tab="architecture">System</button>
 </nav>
 <script type="module" src="app.js"></script>
+<script type="module" src="architecture.js"></script>
 </body>
 </html>

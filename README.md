@@ -1,14 +1,53 @@
 # barAngel Forge
 
-Phone-first 3D, engineering and movie studio. Static site, no build step, no server.
+A phone-friendly 3D engineering, invention, world-building and animation studio. The current foundation is a static PWA with no application server or build step.
 
-- **Studio:** shapes, gears, terrain, keyframes, video recording, GLB/FBX/STL import, GLB/STL export
-- **AI Assistant:** Claude, ChatGPT or Gemini, by copy and paste (free) or your own API key
-- **Code:** Python and JavaScript in the browser, C/C++ via Wandbox, Python, AI and language-building lessons
-- **Engines:** engine, gear train and beam design challenges
-- **Blender:** cloud workshop (`.devcontainer`) and links to experimental browser ports
-- **Tools:** links to browser and desktop tools, free assets and courses
+## Current features
+- **3D Studio:** procedural shapes, gears, shafts, terrain, water, figures, transforms, camera orbit and scene selection.
+- **Animation and video:** object keyframes, playback, imported GLB/FBX animation clips and browser canvas recording.
+- **AI assistant:** Claude, ChatGPT/OpenAI and Google Gemini provider adapters; free copy/paste workflow or direct API-key mode. External MCP server starter allows compatible AI clients to inspect and control a paired Forge browser.
+- **Code Lab:** Python via Pyodide/WASM, JavaScript in a worker, and a live Wandbox compiler catalogue for C, C++, Rust, Go, Java, C#, Swift, Kotlin, Haskell, Fortran, Ruby, PHP, Perl, Lua, Scala and any additional language currently advertised by the compiler service. Includes compiler/version selection, stdin, diagnostics and terminal output.
+- **Code-to-scene:** Python and JavaScript can create Forge objects, set spin and keyframes, then preview the generated scene in Studio.
+- **Engineering labs:** engine, gear-train and beam teaching challenges.
+- **Blender workshop:** GitHub Codespaces setup for Blender, FreeCAD, OpenSCAD, Godot and compilers.
+- **Resource library:** grouped links for CAD, simulation, robotics, characters, animation, rendering, AI and study.
 
-Run locally: `python3 -m http.server` then open http://localhost:8000
+## Run locally
+```bash
+python3 -m http.server
+```
+Open http://localhost:8000.
 
-Never commit API keys. three.js (MIT) is in `vendor/three`, Pyodide (MPL-2.0) in `vendor/pyodide`.
+## Code-to-animation example (Python)
+```python
+import forge
+forge.add("figure", "hero", position=[0, 0, 0])
+forge.keyframe("hero", 0, [0, 0, 0], [0, 0, 0])
+forge.keyframe("hero", 2, [3, 0, 0], [0, 180, 0])
+``
+Run it, open Studio, press Play, then Record video. To animate a real character, import a rigged GLB or FBX containing animation clips.
+
+## External AI control (MCP)
+A starter MCP server is in `mcp-server/`. It exposes tools for pairing a Forge browser, inspecting the active scene, applying validated scene commands, running Python/JavaScript in the browser worker, and compiling/running programs through Wandbox.
+
+1. Deploy the MCP server as a persistent Node.js service with HTTPS/WSS.
+2. Set a long random `FORGE_MCP_TOKEN` and configure the same bearer token in the MCP client.
+3. Connect the MCP endpoint `/mcp` in a compatible client.
+4. Ask the agent to call `forge_pair_browser`; enter its one-time code in the Forge AI panel.
+
+This is a self-hosted integration starter, not a hosted connection already deployed for this repository. The current token-based setup is for trusted development; ChatGPT/Claude production connections may require the client's supported OAuth setup and review. Browser pairing is single-process/in-memory and needs a shared session broker for horizontal scaling. The user is prompted before external code execution or destructive scene changes.
+
+Forge can also call provider APIs from its own AI panel. This is a separate outbound path: it does not grant Forge access to a user's private ChatGPT, Claude or Gemini subscription/account. Provider API usage and consumer chat subscriptions are separate products.
+
+## Important current limitations
+This is an incremental foundation, not yet a full professional CAD/film-production suite:
+- The procedural figure is a simple placeholder, not a skeletal character rig.
+- A multi-track timeline, character rig editor, motion-capture editor, audio timeline and deterministic frame renderer are not yet implemented.
+- Current browser video capture records the Studio canvas; it is not a full render farm.
+- Engineering challenge calculations are educational models, not certified engineering solvers.
+- Direct provider API calls run from the browser. Do not use this mode with sensitive keys or shared devices; a secure backend/proxy is needed for production use.
+- Resource links point to external tools. They are not all embedded or API-integrated in Forge.
+
+See [WORKBENCH_ARCHITECTURE.md](WORKBENCH_ARCHITECTURE.md) for the intended unified lab architecture and staged code-to-video workflow.
+
+Never commit API keys. three.js (MIT) is vendored in `vendor/three`; Pyodide (MPL-2.0) is vendored in `vendor/pyodide`.
