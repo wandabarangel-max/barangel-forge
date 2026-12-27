@@ -34,15 +34,24 @@ export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, h
   for(let z=-52;z<=52;z+=8) {
     addMesh(box,mat('#d7bd82',.1,.7),group,[0,.03,z],[.22,.025,3.2]);
   }
-  // Layered city skyline with illuminated windows.
+  // Layered skyline. Windows are instanced to keep the scene responsive on phones.
+  const windowGeo=new THREE.BoxGeometry(.22,.38,.05);
+  const windowMat=mat('#d9c49b',.12,.3,{emissive:'#8c693e',emissiveIntensity:.65});
+  const windows=new THREE.InstancedMesh(windowGeo,windowMat,520);
+  const windowDummy=new THREE.Object3D(); let windowIndex=0;
   for(let i=0;i<27;i++){
     const x=-36+(i%9)*9, z=-34+Math.floor(i/9)*12;
     const h=5+((i*17)%13), w=3.5+((i*7)%3);
-    const b=addMesh(box,i%4===0?glass:dark,group,[x,h/2,z],[w,h,3.5]);
+    addMesh(box,i%4===0?glass:dark,group,[x,h/2,z],[w,h,3.5]);
     if(i%4===0) addMesh(box,gold,group,[x,h+.12,z],[w*.72,.18,3.7]);
-    for(let y=1.3;y<h-1;y+=1.7) for(let xx=-w/2+.55;xx<w/2-.25;xx+=.85)
-      addMesh(box,(Math.floor(y+xx*3+i)%3===0)?emissive:glass,group,[x+xx,y,z+1.79],[.22,.38,.05]);
+    for(let y=1.3;y<h-1;y+=1.7) for(let xx=-w/2+.55;xx<w/2-.25;xx+=.85){
+      windowDummy.position.set(x+xx,y,z+1.79);
+      windowDummy.updateMatrix(); windows.setMatrixAt(windowIndex,windowDummy.matrix);
+      windows.setColorAt(windowIndex,new THREE.Color((Math.floor(y+xx*3+i)%3===0)?'#f2c879':'#74b8c7'));
+      windowIndex++;
+    }
   }
+  windows.count=windowIndex; windows.instanceMatrix.needsUpdate=true; windows.castShadow=false; group.add(windows);
   // Signature central African-inspired research tower.
   const tower=new THREE.Group(); tower.position.set(0,0,-17); group.add(tower);
   addMesh(cylinder(2.2,1.15,19,12),stone,tower,[0,9.5,0]);
