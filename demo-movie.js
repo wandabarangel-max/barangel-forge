@@ -1,7 +1,7 @@
 // Cinematic 30-second Forge showcase. All geometry and motion are generated in Three.js.
 export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, helper }) {
   const group = new THREE.Group();
-  group.name = 'BARANGEL_FORGE_30_SECOND_CINEMATIC';
+  group.name = 'BARANGEL_FORGE_30_MINUTE_ENGINEERING_FILM';
   const mat = (color, metalness=0, roughness=.45, extra={}) => new THREE.MeshStandardMaterial({color, metalness, roughness, ...extra});
   const gold = mat('#d9ad55', .78, .23), brass = mat('#a87935', .82, .28);
   const dark = mat('#172b3c', .55, .3), glass = mat('#69c6d3', .48, .18, {transparent:true, opacity:.72});
@@ -126,18 +126,32 @@ export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, h
   const keyLight=new THREE.DirectionalLight(0xffdba0,3.1); keyLight.position.set(-35,38,-25); keyLight.castShadow=true; group.add(keyLight);
   const fill=new THREE.HemisphereLight(0x8bbbd8,0x493c2e,1.5); group.add(fill);
   const rim=new THREE.PointLight(0x3da9c1,110,90); rim.position.set(10,12,20); group.add(rim);
-  const labelA=makeLabel('A NEW ENGINEERING FRONTIER','African ingenuity. Designed, simulated and brought to life.');
-  const labelB=makeLabel('POWERING TOMORROW','Clean energy systems, intelligent machines and resilient cities.');
-  const labelC=makeLabel('FROM CODE TO CINEMA','One creative laboratory for worlds, machines and stories.');
+  const chapters=[
+    ['01 / A NEW ENGINEERING FRONTIER','African ingenuity. A living future city.'],
+    ['02 / THE RESEARCH TOWER','Architecture, materials and structural systems.'],
+    ['03 / THE INDUSTRIAL CITY','Factories, infrastructure and connected machines.'],
+    ['04 / SOLAR ENGINEERING','Energy capture, tracking and power conversion.'],
+    ['05 / WIND POWER','Rotors, blades, torque and renewable generation.'],
+    ['06 / WATER FOR LIFE','Treatment, storage, pumping and distribution.'],
+    ['07 / MOBILITY REIMAGINED','Electric transport and mechanical systems.'],
+    ['08 / THE ENGINE ROOM','Precision parts, shafts, pistons and motion.'],
+    ['09 / CODE TO CREATION','Simulation, automation and digital engineering.'],
+    ['10 / BUILDING TOMORROW','One African engineering vision, brought to life.']
+  ];
+  const chapterLabels=chapters.map(([title,sub])=>makeLabel(title,sub));
   let running=false, time=0, lastCamera=null;
   const path=[
     {t:0,p:[-42,18,42],look:[0,7,-10]},
-    {t:5,p:[-20,12,24],look:[0,8,-12]},
-    {t:10,p:[-8,9,8],look:[-18,3,-3]},
-    {t:15,p:[-3,8,18],look:[18,5,16]},
-    {t:20,p:[30,8,10],look:[22,3,-8]},
-    {t:25,p:[10,6,5],look:[0,8,-17]},
-    {t:30,p:[-12,17,38],look:[0,9,-12]}
+    {t:180,p:[0,18,16],look:[0,10,-17]},
+    {t:360,p:[34,14,32],look:[20,6,17]},
+    {t:540,p:[-29,13,-3],look:[-24,3,-4]},
+    {t:720,p:[-37,16,-18],look:[-33,9,-17]},
+    {t:900,p:[20,14,43],look:[20,3,17]},
+    {t:1080,p:[-43,9,13],look:[-5,2,0]},
+    {t:1260,p:[31,10,7],look:[22,2,-8]},
+    {t:1440,p:[12,22,32],look:[0,8,-17]},
+    {t:1620,p:[-18,22,45],look:[0,9,-12]},
+    {t:1800,p:[-12,17,38],look:[0,9,-12]}
   ];
   const smooth=x=>x*x*(3-2*x);
   function cameraAt(t){
@@ -155,8 +169,8 @@ export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, h
     lastCamera.parent=camera.parent;
     scene.children.forEach(o=>{if(o!==group)o.visible=false;});
     if(grid)grid.visible=false;if(helper)helper.visible=false;
-    scene.add(group); scene.add(labelA);scene.add(labelB);scene.add(labelC);
-    labelA.visible=true;labelB.visible=false;labelC.visible=false;
+    scene.add(group); chapterLabels.forEach(label=>scene.add(label));
+    chapterLabels.forEach((label,i)=>{label.visible=i===0;label.material.opacity=1;});
     scene.background=new THREE.Color('#b87550');
     scene.fog=new THREE.FogExp2('#bd8061',.0045);
     camera.near=.1;camera.far=500;camera.updateProjectionMatrix();
@@ -164,28 +178,33 @@ export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, h
   }
   function update(dt){
     if(!running)return;
-    time=Math.min(30,time+Math.max(0,dt));
+    time=Math.min(1800,time+Math.max(0,dt));
     const t=time;
     turbines.forEach((h,i)=>{h.rotation.z=Math.sin(t*.22+i)*.06;h.rotation.y=t*(i%2?-.55:.65);});
     panels.forEach((p,i)=>{p.rotation.z=.08*Math.sin(t*.2+i*.18);});
-    car.position.x=-48+Math.max(0,Math.min(1,(t-7)/9))*88;
-    car.position.z=Math.sin(t*.55)*.55;
+    const route=(t%360)/360;
+    car.position.x=-48+route*88;
+    car.position.z=Math.sin(t*.035)*.55;
+    sunBall.position.set(-43+86*(t/1800),27+5*Math.sin(t/1800*Math.PI),-65+45*(t/1800));
+    keyLight.position.set(-35+70*(t/1800),38,-25+35*(t/1800));
+    keyLight.intensity=2.6+.7*Math.sin(t/1800*Math.PI);
+    const chapter=Math.min(9,Math.floor(t/180)),within=t-chapter*180;
+    chapterLabels.forEach((label,i)=>{
+      label.visible=i===chapter;
+      label.material.opacity=i===chapter?Math.min(1,within/4,(180-within)/5):0;
+    });
     wheels.forEach(w=>w.rotation.x+=dt*5.5);
     crank.rotation.x=t*3.2;
     engine.rotation.y=.25+Math.sin(t*.3)*.08;
-    labelA.visible=t<6;labelB.visible=t>=6&&t<19;labelC.visible=t>=19;
-    labelA.material.opacity=t<5?1:Math.max(0,6-t);
-    labelB.material.opacity=t<7?Math.max(0,(t-6)):t>18?Math.max(0,19-t):1;
-    labelC.material.opacity=t<20?Math.max(0,(t-19)):1;
     cameraAt(t);
     const forward=new THREE.Vector3(); camera.getWorldDirection(forward);
-    for(const sprite of [labelA,labelB,labelC]) { sprite.position.copy(camera.position).addScaledVector(forward,12).addScaledVector(camera.up,-3.15); sprite.quaternion.copy(camera.quaternion); }
-    if(t>=30) return true;
+    for(const sprite of chapterLabels) { sprite.position.copy(camera.position).addScaledVector(forward,12).addScaledVector(camera.up,-3.15); sprite.quaternion.copy(camera.quaternion); }
+    if(t>=1800) return true;
     return false;
   }
   function end(){
     running=false;
-    scene.remove(labelA);scene.remove(labelB);scene.remove(labelC);
+    chapterLabels.forEach(label=>scene.remove(label));
     scene.remove(group);
     if(lastCamera){
       lastCamera.children.forEach(([o,v])=>{if(o.parent===scene)o.visible=v;});
@@ -195,5 +214,5 @@ export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, h
     }
     lastCamera=null;
   }
-  return {duration:30,begin,update,end,get time(){return time;},get running(){return running;}};
+  return {duration:1800,begin,update,end,get time(){return time;},get running(){return running;}};
 }
