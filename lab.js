@@ -26,7 +26,7 @@ export function setupLab({build}) {
     }
     return new Promise(res => { busy = res; worker.postMessage({id:1, code, check, repl}); });
   }
-  function javascript(code) {
+  function javascript(code, onDone = () => {}) {
     stopWorker();
     const src = `const cmds=[];
 const show=(...a)=>postMessage({type:'out',text:a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')});
