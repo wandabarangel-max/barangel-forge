@@ -21,7 +21,7 @@ jobs:
           while IFS= read -r file; do
             echo "Checking $file"
             node --input-type=module --check < "$file"
-          done < <(find . -path './.git' -prune -o -path './node_modules' -prune -o -name '*.js' -type f -print)
+          done < <(find . -path './.git' -prune -o -path './node_modules' -prune -o \( -name '*.js' -o -name '*.mjs' \) -type f -print)
       - name: Verify core UI hooks
         run: |
           python - <<'PY'
@@ -31,6 +31,10 @@ jobs:
           missing = [item for item in required if f'id="{item}"' not in html]
           if missing:
               raise SystemExit("Missing required UI IDs: " + ", ".join(missing))
+          mcp = Path("mcp-server/index.mjs").read_text()
+          for origin in ["https://barangel-forge.vercel.app", "https://wandabarangel-max.github.io"]:
+              if origin not in mcp:
+                  raise SystemExit("Missing allowed MCP browser origin: " + origin)
           PY
       - name: Validate manifest JSON
         run: python -c "import json; json.load(open('manifest.json'))"
