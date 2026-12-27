@@ -40,6 +40,14 @@
     <h3>Visual pipeline</h3>
     <div class="bar visual-mode-switch"><button data-visual-mode="render" class="sel">Render Mode · Fast</button><button data-visual-mode="realistic">Realistic Mode · High</button></div>
     <p id="visualModeStatus" class="hint" aria-live="polite">Render mode is optimised for mobile previews.</p>
+    <div class="pbr-lab">
+      <h4>PBR Material Lab · tool inside Studio</h4>
+      <p class="hint">Select a model, tune how metallic or rough its surfaces appear, then apply and save the material values with the scene.</p>
+      <label>Surface roughness <span id="roughnessValue">0.35</span><input id="roughness" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+      <label>Metalness <span id="metalnessValue">0.65</span><input id="metalness" type="range" min="0" max="1" step="0.01" value="0.65"></label>
+      <button id="applyPBR">Apply to selected object</button>
+      <p id="pbrStatus" class="hint" aria-live="polite">Choose an object in the viewport to begin.</p>
+    </div>
     <h3>Movie</h3>
     <div class="bar">
       <label>Time (s) <input type="number" id="time" value="0" min="0" step="1"></label>
