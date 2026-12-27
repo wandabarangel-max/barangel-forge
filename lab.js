@@ -28,10 +28,31 @@ export function setupLab({build}) {
   }
   function javascript(code) {
     stopWorker();
-    const src = `const show=(...a)=>postMessage(a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' '));console.log=console.error=console.warn=show;onmessage=async e=>{try{await (new (Object.getPrototypeOf(async()=>{}).constructor)(e.data))()}catch(x){show(x)}}`;
+    const src = `const cmds=[];
+const show=(...a)=>postMessage({type:'out',text:a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' ')});
+console.log=console.error=console.warn=show;
+const forge={
+ add:(type,id='',options={})=>cmds.push({op:'add',type,id,...options}),
+ spin:(id,rpm,axis='y')=>cmds.push({op:'spin',id,rpm,axis}),
+ keyframe:(id,time,position,rotation=[0,0,0])=>cmds.push({op:'keyframe',id,time,position,rotation}),
+ clear:()=>cmds.push({op:'clear'})
+};
+onmessage=async e=>{
+ try { await (new (Object.getPrototypeOf(async()=>{}).constructor)('forge',e.data))(forge); }
+ catch(x) { show(x && x.stack || x); }
+ postMessage({type:'done',cmds});
+}`;
     const url = URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
     worker = new Worker(url); URL.revokeObjectURL(url);
-    worker.onmessage = e => print(e.data);
+    worker.onmessage = e => {
+      if (e.data?.type === 'out') return print(e.data.text);
+      if (e.data?.type === 'done') {
+        if (e.data.cmds?.length) print(`Built ${build(e.data.cmds)} scene items/operations. Open Studio to inspect the preview.`);
+        else print('Code finished. No Forge scene commands were generated.');
+        return;
+      }
+      print(String(e.data));
+    };
     worker.postMessage(code);
     // this worker is not reused for Python
     const mine = worker; worker = null; setTimeout(() => mine.terminate(), 10000); jsWorker = mine;
