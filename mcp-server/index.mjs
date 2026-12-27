@@ -26,8 +26,24 @@ function sendToBrowser(sessionId, action, payload = {}, timeoutMs = 20000) {
 function auth(req) {
   return req.headers.authorization === `Bearer ${MCP_TOKEN}`;
 }
+const ALLOWED_ORIGINS = new Set([
+  "https://barangel-forge.vercel.app",
+  "https://wandabarangel-max.github.io",
+  "http://localhost:8000",
+  "http://127.0.0.1:8000"
+]);
+function applyCors(req, res) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  if (!ALLOWED_ORIGINS.has(origin)) return false;
+  res.setHeader("access-control-allow-origin", origin);
+  res.setHeader("vary", "Origin");
+  res.setHeader("access-control-allow-methods", "POST,OPTIONS");
+  res.setHeader("access-control-allow-headers", "content-type,authorization");
+  return true;
+}
 function json(res, status, body) {
-  res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "https://barangel-forge.vercel.app" });
+  res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
   res.end(JSON.stringify(body));
 }
 function createMcp() {
@@ -102,7 +118,8 @@ function createMcp() {
 }
 
 const server = http.createServer(async (req, res) => {
-  if (req.method === "OPTIONS") { res.writeHead(204, { "access-control-allow-origin": "https://barangel-forge.vercel.app", "access-control-allow-methods": "POST,OPTIONS", "access-control-allow-headers": "content-type,authorization" }); return res.end(); }
+  if (!applyCors(req, res)) return json(res, 403, { error: "Origin not allowed" });
+  if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
   if (req.url === "/health") return json(res, 200, { ok: true, service: "barAngel Forge MCP" });
   if (req.url === "/pair/claim" && req.method === "POST") {
     let body = ""; for await (const chunk of req) body += chunk;
