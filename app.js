@@ -100,6 +100,12 @@ function select(id) {
     if (spec.color) $('color').value = spec.color;
   }
   $('selName').textContent = selected || 'Nothing selected';
+  if(selected){
+    const material=items.get(selected).spec.material||{roughness:.45,metalness:.25};
+    $('roughness').value=material.roughness;$('metalness').value=material.metalness;
+    $('roughnessValue').textContent=Number(material.roughness).toFixed(2);
+    $('metalnessValue').textContent=Number(material.metalness).toFixed(2);
+  }
 }
 function sync(id) {
   const it = items.get(id); if (!it) return;
@@ -351,7 +357,13 @@ $('applyPBR').onclick = () => {
 };
 $('roughness').oninput=()=>{$('roughnessValue').textContent=(+$('roughness').value).toFixed(2);};
 $('metalness').oninput=()=>{$('metalnessValue').textContent=(+$('metalness').value).toFixed(2);};
-$('directorLoadSample').onclick = () => { $('directorScript').value = JSON.stringify(starterFilm,null,2); $('directorStatus').textContent = 'Sample script loaded. It directs the starter gears and camera.'; };
+$('directorLoadSample').onclick = () => {
+  if(!items.has('gearA'))add({type:'gear',id:'gearA',position:[-1.2,.3,0],color:'#d4af37',params:{teeth:24,module:.2}});
+  if(!items.has('gearB'))add({type:'gear',id:'gearB',position:[2.4,.3,0],rotation:[0,15,0],color:'#8e6cd1',params:{teeth:12,module:.2}});
+  autosave();
+  $('directorScript').value = JSON.stringify(starterFilm,null,2);
+  $('directorStatus').textContent = 'Sample script loaded. Starter gears are present and ready for the camera/object animation.';
+};
 $('directorLoadSample').click();
 $('directorPlay').onclick = () => {
   try { stop(); filmDirector.load($('directorScript').value); filmDirector.start(); }
