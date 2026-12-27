@@ -1,5 +1,21 @@
 export default {
- "3D creation and world building": [
+ "Real-time engines and game creation": [
+  ["PlayCanvas Engine","https://developer.playcanvas.com/user-manual/engine/","Open-source WebGPU/WebGL2 engine, JavaScript/TypeScript and mobile-first runtime."],
+  ["Babylon.js","https://www.babylonjs.com/","WebGPU/WebGL engine with PBR, animation, post-processing and physics."],
+  ["Theatre.js","https://www.theatrejs.com/","Professional timeline and keyframe animation for code-driven browser scenes."],
+  ["Rapier Physics","https://www.rapier.rs/","Open-source 2D/3D physics with JavaScript, Rust, C and Python bindings."],
+  ["Godot Engine","https://godotengine.org/","Open-source 2D/3D game engine with scripting, animation and movie capture."],
+  ["Bevy Engine","https://bevy.org/","Open-source Rust game engine for custom interactive worlds."]
+ ],
+ "Realistic asset and motion libraries": [
+  ["Poly Haven","https://polyhaven.com/","CC0 HDR environments, PBR textures and 3D assets."],
+  ["ambientCG","https://ambientcg.com/","Free CC0 PBR materials, textures and HDR environments."],
+  ["Quaternius","https://quaternius.com/","Free game-ready 3D models, characters and animation packs."],
+  ["Kenney Assets","https://kenney.nl/assets","Free game assets and prototyping packs; verify each pack licence."],
+  ["Mixamo","https://www.mixamo.com/","Character auto-rigging and animation clips."],
+  ["Khronos glTF Sample Assets","https://github.com/KhronosGroup/glTF-Sample-Assets","Reference models for testing PBR materials, animation and glTF imports."]
+ ],
+ "3D creation and world building":
   ["Three.js Editor","https://threejs.org/editor/","Browser-based scene creation, cameras, lights, materials and animation."],
   ["Babylon.js Playground","https://playground.babylonjs.com/","Interactive 3D scenes and code experiments."],
   ["SculptGL","https://stephaneginier.com/sculptgl/","Browser sculpting for organic forms."],
