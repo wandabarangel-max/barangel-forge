@@ -243,5 +243,5 @@ export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, h
     }
     lastCamera=null;
   }
-  return {duration:1800,begin,update,end,get time(){return time;},get running(){return running;}};
+  return {duration:1800,begin,update,end,seek(seconds){if(!running)begin();time=THREE.MathUtils.clamp(Number(seconds)||0,0,1800);update(0);},get time(){return time;},get running(){return running;}};
 }
