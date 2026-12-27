@@ -55,3 +55,15 @@ This is an incremental foundation, not yet a full professional CAD/film-producti
 See [WORKBENCH_ARCHITECTURE.md](WORKBENCH_ARCHITECTURE.md) for the intended unified lab architecture and staged code-to-video workflow.
 
 Never commit API keys. three.js (MIT) is vendored in `vendor/three`; Pyodide (MPL-2.0) is vendored in `vendor/pyodide`.
+
+
+## Render and realistic modes
+- **Render Mode** reduces pixel density and disables real-time shadows for faster scene authoring on phones.
+- **Realistic Mode** enables real-time shadows, PBR environment contribution, ACES tone mapping and a higher preview pixel ratio. This is a real-time preview mode, not a path tracer.
+- For physically based final frames, use Blender **Cycles** in the cloud workstation; **EEVEE** is the faster real-time option.
+
+## Code Movie Director
+The Studio includes a versioned, validated JSON timeline format. Each track targets the camera or a scene object and supplies ordered keyframes for position, rotation, scale, look-at target and camera field of view. Smooth interpolation is applied between keys. Load the starter script, edit the code, preview the sequence and export the script as JSON. This is deterministic scene-direction data, not unrestricted JavaScript execution.
+
+## Engine and asset integrations
+The Tools catalogue includes PlayCanvas, Babylon.js, Theatre.js, Rapier, Godot, Poly Haven, ambientCG, Quaternius, Kenney and Khronos sample assets. These are verified external projects and asset libraries launched from Forge; they are not bundled into this static PWA or silently downloaded to a phone. Import permitted GLB/FBX/STL assets into Studio. Check asset licences and file sizes before reuse.
