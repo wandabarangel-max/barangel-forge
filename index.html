@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="workbench.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -96,6 +97,21 @@
     </div>
     <textarea id="editor" rows="16" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
     <pre id="term" class="term" aria-live="polite"></pre>
+    <div class="panel" id="codePipeline">
+      <h3>Code → 3D scene → character animation → video</h3>
+      <p class="hint">Write Python or JavaScript to create objects, set actor positions, define keyframes and animate a scene. Run the code to send the generated scene commands into the live Studio viewport. Import a rigged GLB/FBX character to use its included animation clips. Then preview, play and record the scene as a video.</p>
+      <div class="bar">
+        <button id="codeOpenPreview" type="button">Open live 3D preview</button>
+        <button id="codeRecordPreview" type="button">Record preview video</button>
+      </div>
+      <p id="codePipelineStatus" class="hint" aria-live="polite">Python and JavaScript can create and animate Forge scene objects. Character rig editing and a multi-track film timeline are planned extensions.</p>
+      <pre class="term" aria-label="Animation script example"># Python: animate a character or object named hero
+import forge
+forge.add("figure", "hero", position=[0, 0, 0])
+forge.keyframe("hero", 0, [0, 0, 0], [0, 0, 0])
+forge.keyframe("hero", 2, [3, 0, 0], [0, 180, 0])
+# Open Studio, press Play, then Record video</pre>
+    </div>
     <div class="bar"><input id="repl" placeholder=">>> Python terminal: type a line, press Enter" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
     <p class="hint">Python runs on your phone. <code>import forge</code> builds 3D parts in the Studio. NumPy downloads on first use. C and C++ are sent to the free Wandbox compiler, so keep private code out. Review uses the key from the AI tab, or copies the code for your AI app.</p>
   </div>
