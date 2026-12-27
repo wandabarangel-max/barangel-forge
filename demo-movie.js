@@ -146,7 +146,7 @@ export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, h
     lastCamera.parent=camera.parent;
     scene.children.forEach(o=>{if(o!==group)o.visible=false;});
     if(grid)grid.visible=false;if(helper)helper.visible=false;
-    scene.add(group); camera.add(labelA);camera.add(labelB);camera.add(labelC);
+    scene.add(group); scene.add(labelA);scene.add(labelB);scene.add(labelC);
     labelA.visible=true;labelB.visible=false;labelC.visible=false;
     scene.background=new THREE.Color('#b87550');
     scene.fog=new THREE.FogExp2('#bd8061',.0045);
@@ -169,12 +169,14 @@ export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, h
     labelB.material.opacity=t<7?Math.max(0,(t-6)):t>18?Math.max(0,19-t):1;
     labelC.material.opacity=t<20?Math.max(0,(t-19)):1;
     cameraAt(t);
+    const forward=new THREE.Vector3(); camera.getWorldDirection(forward);
+    for(const sprite of [labelA,labelB,labelC]) { sprite.position.copy(camera.position).addScaledVector(forward,12).addScaledVector(camera.up,-3.15); sprite.quaternion.copy(camera.quaternion); }
     if(t>=30) return true;
     return false;
   }
   function end(){
     running=false;
-    camera.remove(labelA);camera.remove(labelB);camera.remove(labelC);
+    scene.remove(labelA);scene.remove(labelB);scene.remove(labelC);
     scene.remove(group);
     if(lastCamera){
       lastCamera.children.forEach(([o,v])=>{if(o.parent===scene)o.visible=v;});
