@@ -272,6 +272,50 @@ for (const [group, list] of Object.entries(LINKS)) {
 
 setupAI({run: runCommands, scene: serialise, showStudio: () => tab('studio')});
 setupLab({build: runCommands});
+
+// Pair this live browser with a separately deployed Forge MCP server.
+// The short-lived pairing code is exchanged for a per-browser bridge token.
+let forgeBridge = null;
+const mcpStatus = $('mcpStatus');
+const setMcpStatus = message => { if (mcpStatus) mcpStatus.textContent = message; };
+$('pairForge')?.addEventListener('click', async () => {
+  const base = $('mcpBase').value.trim().replace(/\/$/, '');
+  const code = $('pairCode').value.trim();
+  if (!base || !/^\d{6}$/.test(code)) return setMcpStatus('Enter the MCP server URL and six-digit pairing code.');
+  $('pairForge').disabled = true; setMcpStatus('Pairing with Forge MCP server…');
+  try {
+    const response = await fetch(base + '/pair/claim', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({code})});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Pairing failed');
+    const wsUrl = new URL(data.websocket);
+    wsUrl.searchParams.set('sessionId', data.sessionId);
+    wsUrl.searchParams.set('token', data.bridgeToken);
+    forgeBridge = new WebSocket(wsUrl);
+    forgeBridge.onopen = () => { localStorage.setItem('forge-mcp-base', base); setMcpStatus('Connected. External AI agent can inspect and operate this Forge session.'); $('pairCode').value = ''; };
+    forgeBridge.onclose = () => { forgeBridge = null; setMcpStatus('Disconnected from MCP server.'); };
+    forgeBridge.onerror = () => setMcpStatus('Bridge connection failed. Check HTTPS/WSS deployment and server URL.');
+    forgeBridge.onmessage = async event => {
+      let message; try { message = JSON.parse(event.data); } catch { return; }
+      const respond = result => forgeBridge?.readyState === WebSocket.OPEN && forgeBridge.send(JSON.stringify({id:message.id,result}));
+      try {
+        if (message.action === 'inspect') {
+          respond({project:'barAngel Forge', scene:serialise(), selected, animation:{playing,time:t}, objectCount:items.size, importedObjectCount:[...items.values()].filter(i=>i.spec.imported).length});
+        } else if (message.action === 'applyCommands') {
+          const count = runCommands(Array.isArray(message.payload?.commands) ? message.payload.commands : []);
+          respond({applied:count, total:message.payload?.commands?.length || 0, scene:serialise()});
+        } else if (message.action === 'runCode') {
+          if (!window.forgeExternalRun) throw new Error('Code Lab is not ready yet.');
+          const result = await window.forgeExternalRun(message.payload.language, message.payload.code);
+          respond({result, scene:serialise()});
+        } else respond({error:'Unknown Forge bridge action'});
+      } catch (error) { respond({error:error.message}); }
+    };
+  } catch (error) { setMcpStatus('Could not pair: ' + error.message); }
+  finally { $('pairForge').disabled = false; }
+});
+$('mcpBase').value = localStorage.getItem('forge-mcp-base') || '';
+$('unpairForge')?.addEventListener('click', () => { forgeBridge?.close(); forgeBridge = null; setMcpStatus('Disconnected by user.'); });
+
 setupEngines();
 $('gpu').textContent = 'Checking your phone…';
 (async () => {
