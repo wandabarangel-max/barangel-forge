@@ -1,7 +1,10 @@
 // Nested engineering workbench: small, transparent, first-principles calculators.
 const $ = (tag, props={}, ...children) => {
   const node=document.createElement(tag);
-  Object.assign(node,props);
+  for(const [key,value] of Object.entries(props)){
+    if(key.startsWith("aria-")||key.startsWith("data-")) node.setAttribute(key,value);
+    else Object.assign(node,{[key]:value});
+  }
   for(const child of children) node.append(child instanceof Node?child:document.createTextNode(String(child)));
   return node;
 };
