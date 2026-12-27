@@ -8,7 +8,7 @@ barAngel Forge is intended to become a browser-first engineering and creative wo
 - Basic procedural shapes, gears, shafts, pipes, terrain, water, trees, houses and a simple figure.
 - GLB/FBX/STL import; GLB/STL export.
 - Keyframe playback and canvas video recording.
-- Python via Pyodide in a worker; JavaScript in a worker; C/C++ through Wandbox.
+- Python via Pyodide/WASM in a worker; JavaScript in a worker; multi-language compilation through the live Wandbox compiler catalogue (C/C++, Rust, Go, Java, C#, Swift, Kotlin, Haskell, Fortran, Ruby, PHP, Perl, Lua, Scala and whatever compiler versions are currently listed).
 - AI provider adapters for Gemini, Claude and OpenAI-compatible chat completions.
 - Structured AI scene commands; commands are data, not executable JavaScript.
 - Engine, gear-train and beam teaching challenges.
@@ -33,6 +33,25 @@ The web layout should use resizable panes on desktop and stacked, switchable pan
 7. Preserve the script, source assets, animation data and render settings in the project.
 
 The current app only partially implements this pipeline: imported GLB/FBX clips can play, keyframes can animate objects, and the Studio canvas can be recorded. It does not yet provide a character rig editor, code-to-motion DSL, multi-track timeline, audio, deterministic offline rendering or a robust project asset bundle.
+
+## Compiler and build system
+- Keep Python local in Pyodide where its package support is adequate; keep JavaScript in a dedicated worker.
+- Use a compiler-provider adapter for C/C++, Rust, Go, Java, C#, Swift, Kotlin, Haskell, Fortran, Ruby, PHP, Perl, Lua and Scala. The first adapter reads Wandbox's live compiler catalogue rather than hardcoding compiler IDs or versions.
+- Show compiler version, compile diagnostics, runtime output, exit status and stdin separately.
+- Add local native compilers in the Android/Linux desktop environment later (Clang/GCC, Rust, Go, Java) for offline development. Public remote compiler APIs are a convenience, not a replacement for local builds.
+- Do not send secrets or proprietary code to public compiler services. Add execution timeouts, resource quotas, source-size limits and abuse protection before production.
+
+## External AI control: MCP
+The `mcp-server/` starter exposes MCP tools for:
+- pairing an authenticated Forge browser using a short-lived one-time code;
+- reading the active scene/project summary;
+- applying schema-validated scene commands;
+- running Python/JavaScript in a browser worker after user approval;
+- listing current hosted compiler versions and compiling/running code.
+
+The browser opens an authenticated WebSocket bridge to the MCP service. The MCP client can then request inspection or actions. This is the inbound path: ChatGPT/Claude/Gemini MCP-capable clients can operate Forge through the server. The outbound path is Forge's own provider adapter, which can send project context to a provider and apply structured output. These are distinct connections; connecting an MCP server does not give Forge access to a user's private AI app session or paid consumer subscription.
+
+The initial starter uses a bearer token, in-memory one-process pairing and a simple WebSocket relay. Production requires OAuth 2.1/client-compatible auth where required, per-user scopes, persistent/shared session state, rate limits, audit logs, CSRF/origin checks, TLS, command approvals and revocation. Some AI clients require their own supported remote MCP connection method; do not assume every Gemini surface supports the same MCP transport.
 
 ## AI integration and security
 - Support provider adapters for OpenAI, Anthropic and Google Gemini, plus local/OpenAI-compatible endpoints.
