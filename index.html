@@ -37,6 +37,9 @@
     <span id="selName">Nothing selected</span>
   </div>
   <div class="panel">
+    <h3>Visual pipeline</h3>
+    <div class="bar visual-mode-switch"><button data-visual-mode="render" class="sel">Render Mode · Fast</button><button data-visual-mode="realistic">Realistic Mode · High</button></div>
+    <p id="visualModeStatus" class="hint" aria-live="polite">Render mode is optimised for mobile previews.</p>
     <h3>Movie</h3>
     <div class="bar">
       <label>Time (s) <input type="number" id="time" value="0" min="0" step="1"></label>
@@ -51,6 +54,13 @@
       <div class="bar demo-movie-actions"><button id="demoPlay" class="demo-primary">Preview 30-second film</button><button id="demoRecord">Render &amp; download movie</button><button id="demoStop">Stop</button></div>
       <p id="demoStatus" class="hint" aria-live="polite">Ready. Render creates a real 30-second WebM video from the live 3D scene. Keep this tab open while it records.</p>
       <video id="demoFilmPreview" class="demo-film-preview" controls playsinline preload="metadata" hidden></video>
+    </div>
+    <div class="director-panel">
+      <h3>Code Movie Director · Timeline Script</h3>
+      <p class="hint">Direct camera and object movements with ordered keyframes. Each track controls a scene object or the camera. Edit the script, load the sample, play the sequence and export the code.</p>
+      <textarea id="directorScript" rows="15" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="bar"><button id="directorLoadSample">Load sample script</button><button id="directorPlay" class="demo-primary">Play directed movie</button><button id="directorStop">Stop</button><button id="directorExport">Export script</button></div>
+      <p id="directorStatus" class="hint" aria-live="polite">Ready. Load a script to direct camera and object motion.</p>
     </div>
     <h3>Files</h3>
     <div class="bar">
