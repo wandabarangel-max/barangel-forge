@@ -176,9 +176,11 @@ renderer.setAnimationLoop(() => {
   if (filmDirector.running) filmDirector.update(dt);
   if (demoMovie.running) {
     const finished = demoMovie.update(dt);
+    const elapsed=Math.min(demoMovie.duration,Math.floor(demoMovie.time));
+    const clockText=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');
     $('demoStatus').textContent = demoRecorder
-      ? 'Rendering cinematic movie… ' + Math.min(30, Math.floor(demoMovie.time)) + ' / 30 seconds'
-      : 'Playing cinematic preview… ' + Math.min(30, Math.floor(demoMovie.time)) + ' / 30 seconds';
+      ? 'Rendering 30-minute film… ' + clockText + ' / 30:00'
+      : 'Playing 10-chapter engineering film… ' + clockText + ' / 30:00';
     if (finished) {
       demoMovie.end();
       if (demoRecorder && demoRecorder.state !== 'inactive') demoRecorder.stop();
@@ -232,7 +234,7 @@ $('play').onclick = () => playing ? stop() : play();
 $('demoPlay').onclick = () => {
   if (demoRecorder) return;
   stop(); demoMovie.begin();
-  $('demoStatus').textContent = 'Playing the 30-second barAngel Forge cinematic preview.';
+  $('demoStatus').textContent = 'Playing the 30-minute, ten-chapter barAngel Forge engineering film.';
 };
 $('demoStop').onclick = () => {
   if (demoMovie.running) demoMovie.end();
@@ -250,13 +252,13 @@ $('demoRecord').onclick = () => {
   renderer.setPixelRatio(1);
   renderer.setSize(view.clientWidth, view.clientHeight, false);
   demoMovie.begin();
-  const stream = renderer.domElement.captureStream(30);
+  const stream = renderer.domElement.captureStream(12);
   const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
     ? 'video/webm;codecs=vp9'
     : MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
       ? 'video/webm;codecs=vp8' : 'video/webm';
   try {
-    demoRecorder = new MediaRecorder(stream, {mimeType, videoBitsPerSecond:4500000});
+    demoRecorder = new MediaRecorder(stream, {mimeType, videoBitsPerSecond:900000});
     const chunks = [];
     demoRecorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
     demoRecorder.onerror = () => { $('demoStatus').textContent = 'The browser stopped the recording unexpectedly.'; };
@@ -269,10 +271,10 @@ $('demoRecord').onclick = () => {
         demoVideoUrl = URL.createObjectURL(blob);
         const player = $('demoFilmPreview');
         player.src = demoVideoUrl; player.hidden = false; player.load();
-        download(blob, 'barAngel-Forge-30-second-cinematic.webm', mimeType);
+        download(blob, 'barAngel-Forge-30-minute-engineering-film.webm', mimeType);
       }
       $('demoStatus').textContent = blob.size
-        ? 'Movie rendered: 30-second cinematic video downloaded as WebM.'
+        ? '30-minute engineering film rendered and downloaded as WebM.'
         : 'The browser produced an empty recording. Try again with fewer open tabs.';
       demoRecorder = null;
       if (demoSavedPixelRatio) {
@@ -282,7 +284,7 @@ $('demoRecord').onclick = () => {
       }
     };
     demoRecorder.start(1000);
-    $('demoStatus').textContent = 'Rendering cinematic movie… 0 / 30 seconds. Keep this tab open.';
+    $('demoStatus').textContent = 'Rendering 30-minute film… 00:00 / 30:00. This can create a large file; keep this tab open.';
   } catch (error) {
     demoMovie.end(); stream.getTracks().forEach(track => track.stop());
     demoRecorder = null;
