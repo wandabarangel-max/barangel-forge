@@ -1,11 +1,16 @@
 # barAngel Forge
 
+**GitHub Pages website:** https://wandabarangel-max.github.io/barangel-forge/  
+**Vercel mirror:** https://barangel-forge.vercel.app/  
+**GitHub source:** https://github.com/wandabarangel-max/barangel-forge
+
+
 A phone-friendly 3D engineering, invention, world-building and animation studio. The current foundation is a static PWA with no application server or build step.
 
 ## Current features
 - **3D Studio:** procedural shapes, gears, shafts, terrain, water, figures, transforms, camera orbit and scene selection.
 - **Animation and video:** object keyframes, playback, imported GLB/FBX animation clips and browser canvas recording.
-- **Original 30-second demo film:** a code-built cinematic African-inspired future city, clean-energy field, water infrastructure, moving electric utility vehicle and mechanical engine reveal. Preview it in Studio or render a 30-second WebM, play it inside Forge and download it. The scene is generated procedurally by `demo-movie.js` and uses mobile-conscious instanced city lighting.
+- **Original 30-minute, ten-chapter procedural demo film:** a code-built cinematic African-inspired future city, clean-energy field, water infrastructure, moving electric utility vehicle and mechanical engine reveal. Play it inside Studio or render a 30-minute WebM, play it inside Forge and download it. The scene is generated procedurally by `demo-movie.js` and uses mobile-conscious instanced city lighting.
 - **AI assistant:** Claude, ChatGPT/OpenAI and Google Gemini provider adapters; free copy/paste workflow or direct API-key mode. External MCP server starter allows compatible AI clients to inspect and control a paired Forge browser.
 - **Code Lab:** Python via Pyodide/WASM, JavaScript in a worker, and a live Wandbox compiler catalogue for C, C++, Rust, Go, Java, C#, Swift, Kotlin, Haskell, Fortran, Ruby, PHP, Perl, Lua, Scala and any additional language currently advertised by the compiler service. Includes compiler/version selection, stdin, diagnostics and terminal output.
 - **Code-to-scene:** Python and JavaScript can create Forge objects, set spin and keyframes, then preview the generated scene in Studio.
@@ -19,8 +24,8 @@ python3 -m http.server
 ```
 Open http://localhost:8000.
 
-## The 30-second Forge film
-Open Studio and use the **Preview 30-second film** button to watch the scripted camera journey. Choose **Render & download movie** to capture the live Three.js scene at 30 fps. When the render finishes, the WebM appears in the built-in player and is also downloaded. Keep the browser tab open during the 30-second capture. The current showcase is a real-time procedural 3D render; it is not a pre-rendered trailer or a photorealistic offline render, and it currently has no soundtrack.
+## The 30-minute Forge film
+Open Studio and use the **Play 30-minute film** button to watch the scripted camera journey. Choose **Render & download movie** to capture the live Three.js scene at 30 fps. When the render finishes, the WebM appears in the built-in player and is also downloaded. Keep the browser tab open during the 30-minute capture. The current showcase is a real-time procedural 3D render with ten chapters and a 30-minute camera/motion score. It is generated live in the browser, not a pre-rendered video file or a photorealistic offline render. It currently has no soundtrack, dialogue, or rigged digital actors.
 
 ## Code-to-animation example (Python)
 ```python
@@ -45,8 +50,8 @@ Forge can also call provider APIs from its own AI panel. This is a separate outb
 
 ## Important current limitations
 This is an incremental foundation, not yet a full professional CAD/film-production suite:
-- The procedural figure is a simple placeholder, not a skeletal character rig.
-- A multi-track timeline, character rig editor, motion-capture editor, soundtrack/audio timeline and deterministic offline frame renderer are not yet implemented.
+- The procedural figure is a simple placeholder, not a skeletal character rig. Import animated GLB/FBX assets to use their supplied animation clips.
+- A complete nonlinear multi-track timeline, character rig editor, motion-capture editor, soundtrack/audio timeline and deterministic offline frame renderer are not yet implemented.
 - Current browser video capture records the Studio canvas; it is not a full render farm.
 - Engineering challenge calculations are educational models, not certified engineering solvers.
 - Direct provider API calls run from the browser. Do not use this mode with sensitive keys or shared devices; a secure backend/proxy is needed for production use.
@@ -67,3 +72,11 @@ The Studio includes a versioned, validated JSON timeline format. Each track targ
 
 ## Engine and asset integrations
 The Tools catalogue includes PlayCanvas, Babylon.js, Theatre.js, Rapier, Godot, Poly Haven, ambientCG, Quaternius, Kenney and Khronos sample assets. These are verified external projects and asset libraries launched from Forge; they are not bundled into this static PWA or silently downloaded to a phone. Import permitted GLB/FBX/STL assets into Studio. Check asset licences and file sizes before reuse.
+
+
+## Engineering Multi-Tool Workshop
+The Engineering workspace now includes nested calculators for shaft power/torque, gear ratios, pipe flow, sensible heat, thermal expansion, simply supported beam bending, solid-shaft torsion, direct axial stress/safety factor and DC Ohm's law. Each displays equations, units and assumptions. These are educational preliminary tools, not certified engineering design verification.
+
+## GitHub Pages
+The repository includes a GitHub Actions Pages workflow. Once GitHub Pages is enabled for the repository with GitHub Actions as the build source, pushes to main publish the same static site at:
+https://wandabarangel-max.github.io/barangel-forge/
