@@ -97,3 +97,12 @@ nav button{flex:0 0 auto;white-space:nowrap;padding-inline:12px}
 
 .demo-film-preview{display:block;width:100%;max-height:440px;margin-top:14px;border:1px solid #5a6570;border-radius:14px;background:#05090e;box-shadow:0 14px 34px rgba(0,0,0,.28)}
 .demo-film-preview[hidden]{display:none}
+
+/* Two-level render pipeline and code-driven film director */
+.visual-mode-switch{display:flex;flex-wrap:wrap;gap:9px}
+.visual-mode-switch button{min-height:44px;padding:10px 16px}
+.director-panel{margin:16px 0;padding:16px;border:1px solid #685a3b;border-radius:16px;background:linear-gradient(135deg,rgba(36,42,47,.96),rgba(24,30,42,.98))}
+.director-panel h3{color:#f0c86f}
+#directorScript{width:100%;min-height:260px;background:#07121d;color:#c8e9df;border:1px solid #36566a;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+#directorStatus{min-height:22px}
+@media(max-width:560px){.visual-mode-switch{display:grid;grid-template-columns:1fr}.director-panel{padding:12px}}
