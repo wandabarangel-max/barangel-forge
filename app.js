@@ -281,8 +281,8 @@ $('key').onclick = () => { const it = items.get(selected); if (!it) return alert
 $('play').onclick = () => playing ? stop() : play();
 
 $('demoPlay').onclick = () => {
-  if (demoRecorder) return;
-  stop(); filmDirector.stop(); demoMovie.begin(); demoAudio=startDemoScore();
+  if (demoRecorder || demoMovie.running) return;
+  stop(); filmDirector.stop(); stopDemoScore(); demoMovie.begin(); demoAudio=startDemoScore();
   $('demoStatus').textContent = 'Playing the 30-minute, ten-chapter barAngel Forge engineering film.';
 };
 $('demoJumpChapter').onclick = () => {
@@ -314,6 +314,8 @@ $('demoRecord').onclick = () => {
   if (demoRecorder) return;
   if (!confirm('This is a full 30-minute capture. It may use around 200 MB or more of phone storage and browser memory. Keep Forge open and avoid switching apps. Start recording?')) return;
   stop(); filmDirector.stop();
+  if(demoMovie.running)demoMovie.end();
+  stopDemoScore();
   demoSavedPixelRatio = renderer.getPixelRatio();
   renderer.setPixelRatio(1);
   renderer.setSize(view.clientWidth, view.clientHeight, false);
