@@ -94,3 +94,6 @@ nav button{flex:0 0 auto;white-space:nowrap;padding-inline:12px}
 .demo-movie-actions .demo-primary:hover{background:#ffe1a0}
 #demoStatus{min-height:22px;margin:8px 0 0;color:#c0d0d8;font-size:12px}
 @media(max-width:560px){.demo-movie-panel{margin:10px 4px;padding:14px;border-radius:14px}.demo-movie-actions{display:grid;grid-template-columns:1fr 1fr}.demo-movie-actions button{font-size:12px;padding:9px 8px}.demo-movie-actions #demoStop{grid-column:1/-1}}
+
+.demo-film-preview{display:block;width:100%;max-height:440px;margin-top:14px;border:1px solid #5a6570;border-radius:14px;background:#05090e;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.demo-film-preview[hidden]{display:none}
