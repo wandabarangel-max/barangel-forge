@@ -25,7 +25,7 @@ python3 -m http.server
 Open http://localhost:8000.
 
 ## The 30-minute Forge film
-Open Studio and use the **Play 30-minute film** button to watch the scripted camera journey. Choose **Render 30-minute movie** to capture the live Three.js scene at 12 fps using a lower-bitrate WebM profile to reduce mobile storage use. When the render finishes, the WebM appears in the built-in player and is also downloaded. Keep the browser tab open during the 30-minute capture. The current showcase is a real-time procedural 3D render with ten chapters and a 30-minute camera/motion score. It is generated live in the browser, not a pre-rendered video file or a photorealistic offline render. It currently has no soundtrack, dialogue, or rigged digital actors.
+Open Studio and use the **Play 30-minute film** button to watch the scripted camera journey. Choose **Render 30-minute movie** to capture the live Three.js scene at 12 fps using a lower-bitrate WebM profile to reduce mobile storage use. When the render finishes, the WebM appears in the built-in player and is also downloaded. Keep the browser tab open during the 30-minute capture. The current showcase is a real-time procedural 3D render with ten chapters and a 30-minute camera/motion score. It is generated live in the browser, not a pre-rendered video file or a photorealistic offline render. An optional original ambient soundtrack is generated procedurally in the browser; dialogue and rigged digital actors are not yet included.
 
 ## Code-to-animation example (Python)
 ```python
