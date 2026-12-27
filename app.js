@@ -248,8 +248,15 @@ $('play').onclick = () => playing ? stop() : play();
 
 $('demoPlay').onclick = () => {
   if (demoRecorder) return;
-  stop(); demoMovie.begin();
+  stop(); filmDirector.stop(); demoMovie.begin();
   $('demoStatus').textContent = 'Playing the 30-minute, ten-chapter barAngel Forge engineering film.';
+};
+$('demoJumpChapter').onclick = () => {
+  const seconds=Number($('demoChapter').value)||0;
+  if(!demoMovie.running){stop();filmDirector.stop();demoMovie.begin();}
+  demoMovie.seek(seconds);
+  const chapter=Math.floor(seconds/180)+1;
+  $('demoStatus').textContent='Jumped to chapter '+chapter+' at '+String(Math.floor(seconds/60)).padStart(2,'0')+':00.';
 };
 $('demoCodeExport').onclick = async () => {
   try {
@@ -260,6 +267,7 @@ $('demoCodeExport').onclick = async () => {
   } catch(error) { $('demoStatus').textContent=error.message; }
 };
 $('demoStop').onclick = () => {
+  filmDirector.stop();
   if (demoMovie.running) demoMovie.end();
   if (demoRecorder && demoRecorder.state !== 'inactive') demoRecorder.stop();
   else $('demoStatus').textContent = 'Cinematic preview stopped.';
@@ -270,7 +278,8 @@ $('demoRecord').onclick = () => {
     return;
   }
   if (demoRecorder) return;
-  stop();
+  if (!confirm('This is a full 30-minute capture. It may use around 200 MB or more of phone storage and browser memory. Keep Forge open and avoid switching apps. Start recording?')) return;
+  stop(); filmDirector.stop();
   demoSavedPixelRatio = renderer.getPixelRatio();
   renderer.setPixelRatio(1);
   renderer.setSize(view.clientWidth, view.clientHeight, false);
