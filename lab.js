@@ -82,7 +82,7 @@ onmessage=async e=>{
       const bh = /head/i.test(b.name + ' ' + b.display_name) ? 0 : 1;
       return ah - bh || String(b.version).localeCompare(String(a.version));
     });
-    matches.forEach(c => compilerPick.add(new Option(`${c.display_name || c.name} — ${c.version || ''}`, c.name)));
+    matches.forEach(c => compilerPick.add(new Option(`${c['display-name'] || c.name} — ${c.version || ''}`, c.name)));
     if (!matches.length) compilerPick.add(new Option('No hosted compiler for this language', ''));
   }
   loadCompilers();
@@ -97,7 +97,7 @@ onmessage=async e=>{
       if (!response.ok) throw new Error('Compiler service returned HTTP ' + response.status);
       const result = await response.json();
       print([
-        `Compiler: ${compiler.display_name || compiler.name} (${compiler.version || 'version not reported'})`,
+        `Compiler: ${compiler['display-name'] || compiler.name} (${compiler.version || 'version not reported'})`,
         result.compiler_error, result.program_output, result.program_error,
         result.status ? 'Exit status: ' + result.status : ''
       ].filter(Boolean).join('\n') || '(No output returned)');
