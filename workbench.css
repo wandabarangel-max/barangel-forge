@@ -81,3 +81,16 @@ nav button{flex:0 0 auto;white-space:nowrap;padding-inline:12px}
 @media(max-width:900px){.architecture-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.architecture-grid{grid-template-columns:1fr}.arch-layer{padding:15px}.architecture-hero{border-radius:16px}.architecture-stats{gap:7px}.architecture-stats span{font-size:11px}}
 @media(min-width:900px){nav{max-width:min(1100px,100%);justify-content:center}}
+
+/* Cinematic showcase controls */
+.demo-movie-panel{position:relative;overflow:hidden;margin:12px 8px 18px;padding:clamp(15px,2.4vw,25px);border:1px solid #5b5139;border-radius:18px;background:radial-gradient(ellipse at 92% 8%,rgba(216,172,85,.2),transparent 38%),linear-gradient(125deg,#182d3c,#111e2c 62%,#282337);box-shadow:0 18px 42px rgba(0,0,0,.28)}
+.demo-movie-copy{max-width:780px}
+.demo-kicker{font-size:10px;letter-spacing:.2em;font-weight:800;color:#e8bd62}
+.demo-movie-copy h3{margin:9px 0 6px;color:#fff1cf;font-size:clamp(19px,3vw,28px);letter-spacing:.015em}
+.demo-movie-copy p{max-width:650px;margin:0;color:#b9cbd3;line-height:1.65;font-size:13px}
+.demo-movie-actions{padding:13px 0 3px}
+.demo-movie-actions button{min-height:43px;padding:10px 15px}
+.demo-movie-actions .demo-primary{background:linear-gradient(120deg,#d4a84f,#f0d18b);border-color:#f2d99d;color:#1a2028;font-weight:800}
+.demo-movie-actions .demo-primary:hover{background:#ffe1a0}
+#demoStatus{min-height:22px;margin:8px 0 0;color:#c0d0d8;font-size:12px}
+@media(max-width:560px){.demo-movie-panel{margin:10px 4px;padding:14px;border-radius:14px}.demo-movie-actions{display:grid;grid-template-columns:1fr 1fr}.demo-movie-actions button{font-size:12px;padding:9px 8px}.demo-movie-actions #demoStop{grid-column:1/-1}}
