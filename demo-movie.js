@@ -1,4 +1,4 @@
-// Cinematic 30-second Forge showcase. All geometry and motion are generated in Three.js.
+// Cinematic 30-minute, ten-chapter Forge showcase. All geometry and motion are generated in Three.js.
 export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, helper }) {
   const group = new THREE.Group();
   group.name = 'BARANGEL_FORGE_30_MINUTE_ENGINEERING_FILM';
