@@ -1,6 +1,6 @@
 # barAngel Forge
 
-**GitHub Pages website:** https://wandabarangel-max.github.io/barangel-forge/ (one-time activation required in repository Settings → Pages → Source: GitHub Actions)  
+**GitHub Pages website:** https://wandabarangel-max.github.io/barangel-forge/ (published through GitHub Actions)  
 **Vercel mirror:** https://barangel-forge.vercel.app/  
 **GitHub source:** https://github.com/wandabarangel-max/barangel-forge
 
@@ -78,5 +78,7 @@ The Tools catalogue includes PlayCanvas, Babylon.js, Theatre.js, Rapier, Godot, 
 The Engineering workspace now includes nested calculators for shaft power/torque, gear ratios, pipe flow, sensible heat, thermal expansion, simply supported beam bending, solid-shaft torsion, direct axial stress/safety factor and DC Ohm's law. Each displays equations, units and assumptions. These are educational preliminary tools, not certified engineering design verification.
 
 ## GitHub Pages
-The repository includes a GitHub Actions Pages workflow. GitHub currently blocks the workflow token from creating the Pages site automatically. One-time owner action: open [Repository Pages settings](https://github.com/wandabarangel-max/barangel-forge/settings/pages), choose **GitHub Actions** under Build and deployment → Source, and save. The workflow will then publish the same static site on pushes to main at:
+GitHub Pages is enabled and the repository's Pages build/deploy pipeline has successfully published the `main` branch. The site is available at:
 https://wandabarangel-max.github.io/barangel-forge/
+
+The redundant custom Pages workflow was removed because it attempted to configure Pages on every push and failed with an integration-permission error. GitHub's managed Pages pipeline is the single deployment path.
