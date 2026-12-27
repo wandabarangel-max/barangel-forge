@@ -16,7 +16,7 @@ jobs:
           node-version: 22
       - name: Check JavaScript module syntax
         run: |
-          for f in app.js ai.js engines.js lab.js lessons.js links.js pyworker.js shapes.js; do
+          for f in app.js ai.js engines.js lab.js lessons.js links.js pyworker.js shapes.js mcp-server/index.mjs; do
             node --check "$f"
           done
       - name: Check required workbench elements
@@ -24,4 +24,7 @@ jobs:
           grep -q 'id="codeOpenPreview"' index.html
           grep -q 'id="codeRecordPreview"' index.html
           grep -q 'workbench.css' index.html
+          grep -q 'id="compilerPick"' index.html
+          grep -q 'id="pairForge"' index.html
+          grep -q 'forge_apply_scene_commands' mcp-server/index.mjs
           test -s WORKBENCH_ARCHITECTURE.md
