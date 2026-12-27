@@ -155,6 +155,7 @@ const clock = new THREE.Clock();
 const demoMovie = createDemoMovie({THREE, scene, camera, orbit, renderer, grid, helper});
 let demoRecorder = null;
 let demoSavedPixelRatio = null;
+let demoVideoUrl = null;
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta();
   if (playing) { t += dt; if (t > duration()) t = 0; items.forEach(i => pose(i, t)); }
@@ -256,7 +257,13 @@ $('demoRecord').onclick = () => {
       demoMovie.end();
       stream.getTracks().forEach(track => track.stop());
       const blob = new Blob(chunks, {type:mimeType});
-      if (blob.size) download(blob, 'barAngel-Forge-30-second-cinematic.webm', mimeType);
+      if (blob.size) {
+        if (demoVideoUrl) URL.revokeObjectURL(demoVideoUrl);
+        demoVideoUrl = URL.createObjectURL(blob);
+        const player = $('demoFilmPreview');
+        player.src = demoVideoUrl; player.hidden = false; player.load();
+        download(blob, 'barAngel-Forge-30-second-cinematic.webm', mimeType);
+      }
       $('demoStatus').textContent = blob.size
         ? 'Movie rendered: 30-second cinematic video downloaded as WebM.'
         : 'The browser produced an empty recording. Try again with fewer open tabs.';
