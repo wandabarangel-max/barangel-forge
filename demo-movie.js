@@ -97,21 +97,50 @@ export function createDemoMovie({ THREE, scene, camera, orbit, renderer, grid, h
   addMesh(box,mat('#b78a42',.72,.22),car,[0,1.05,0],[5.8,1.05,2.5]);
   addMesh(box,dark,car,[.15,2,0],[3.2,1.05,2.12]);
   addMesh(box,glass,car,[.15,2.08,0],[2.85,.78,2.02]);
-  addMesh(box,emissive,car,[2.92,1.2,-.78],[.12,.28,.32]);
-  addMesh(box,emissive,car,[2.92,1.2,.78],[.12,.28,.32]);
+  // Exterior details: grille, bumpers, mirrors, lights, handles and wheel arches.
+  addMesh(box,dark,car,[2.98,1.12,0],[.13,.42,1.08]);
+  for(let i=0;i<7;i++) addMesh(box,brass,car,[3.055,1.12,-.42+i*.14],[.025,.035,.025]);
+  addMesh(box,white,car,[3.02,.66,0],[.24,.18,2.25]);
+  addMesh(box,dark,car,[-2.98,.68,0],[.22,.2,2.2]);
+  for(const z of [-.82,.82]){
+    addMesh(box,emissive,car,[3.02,1.36,z],[.14,.28,.34]);
+    addMesh(box,mat('#a83f35',.15,.35,{emissive:'#6e1714',emissiveIntensity:.5}),car,[-2.99,1.3,z],[.12,.24,.28]);
+    addMesh(cylinder(.055,.055,.46,12),brass,car,[.78,2.15,z*1.12]);
+    addMesh(box,dark,car,[.8,2.23,z*1.23],[.34,.16,.13]);
+    addMesh(box,gold,car,[.2,1.05,z*1.03],[.08,.07,.06]);
+  }
   const wheels=[];
   for(const x of [-1.8,1.8]) for(const z of [-1.18,1.18]){
     const w=addMesh(cylinder(.63,.63,.34,32),mat('#111820',.15,.68),car,[x,.62,z]);
     w.rotation.x=Math.PI/2; wheels.push(w);
-    addMesh(cylinder(.31,.31,.36,24),gold,car,[x,.62,z]).rotation.x=Math.PI/2;
+    const rim=addMesh(cylinder(.34,.34,.37,32),brass,car,[x,.62,z]);rim.rotation.x=Math.PI/2;
+    const hub=addMesh(cylinder(.16,.16,.39,24),gold,car,[x,.62,z]);hub.rotation.x=Math.PI/2;
+    const arch=addMesh(new THREE.TorusGeometry(.68,.09,8,36),dark,car,[x,.62,z]);arch.rotation.y=Math.PI/2;
+    for(let bolt=0;bolt<8;bolt++){const a=bolt*Math.PI/4;addMesh(sphere,white,car,[x+Math.sin(a)*.25,.62+Math.cos(a)*.25,z+.205],[.045,.045,.035]);}
   }
+  // Headlight beams give the vehicle a readable silhouette in dusk scenes.
+  for(const z of [-.82,.82]){const lamp=new THREE.PointLight(0xf5dba2,2.5,18);lamp.position.set(3.15,1.35,z);car.add(lamp);}
   // Hero engineering engine reveal on a plinth.
   const engine=new THREE.Group(); engine.position.set(22,0,-8); group.add(engine);
   addMesh(box,dark,engine,[0,1.1,0],[5.2,2.1,3.1]);
+  // Cylinder head, valve cover, injector details and a visible exhaust manifold.
+  addMesh(box,mat('#9a9fa5',.82,.27),engine,[0,2.38,0],[4.65,.5,2.25]);
+  addMesh(box,dark,engine,[0,2.72,0],[4.25,.2,1.35]);
   for(let i=0;i<4;i++){
-    addMesh(cylinder(.58,.58,1.2,32),brass,engine,[-1.65+i*1.1,2.45,0]).rotation.x=Math.PI/2;
-    addMesh(cylinder(.38,.38,.18,32),gold,engine,[-1.65+i*1.1,2.45,.72]).rotation.x=Math.PI/2;
+    const x=-1.65+i*1.1;
+    addMesh(cylinder(.58,.58,1.2,32),brass,engine,[x,2.45,0]).rotation.x=Math.PI/2;
+    addMesh(cylinder(.38,.38,.18,32),gold,engine,[x,2.45,.72]).rotation.x=Math.PI/2;
+    addMesh(cylinder(.12,.12,.28,16),white,engine,[x,2.83,-.22]).rotation.x=Math.PI/2;
+    const port=addMesh(new THREE.TorusGeometry(.22,.07,8,20),brass,engine,[x,2.15,1.48]);port.rotation.x=Math.PI/2;
   }
+  // Intake runners and a front radiator with cooling fins.
+  for(let i=0;i<4;i++){
+    const x=-1.5+i;
+    const pipe=addMesh(new THREE.TorusGeometry(.3,.075,8,24),mat('#a9afb6',.86,.22),engine,[x,3.15,-.85]);pipe.rotation.x=Math.PI/2;
+  }
+  addMesh(box,dark,engine,[0,1.7,2.0],[4.4,1.3,.18]);
+  for(let i=0;i<18;i++) addMesh(box,brass,engine,[-2.05+i*.24,1.7,2.12],[.045,1.12,.04]);
+  const flywheel=addMesh(cylinder(1.05,1.05,.3,48),dark,engine,[-2.9,1.25,.1]);flywheel.rotation.x=Math.PI/2;
   const crank=new THREE.Group(); crank.position.set(0,1.25,1.65); engine.add(crank);
   addMesh(cylinder(.22,.22,3.8,24),gold,crank,[0,0,0]).rotation.x=Math.PI/2;
   for(let i=0;i<4;i++) addMesh(sphere,emissive,crank,[-1.35+i*.9,0,0],[.34,.34,.34]);
