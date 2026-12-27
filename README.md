@@ -5,8 +5,8 @@ A phone-friendly 3D engineering, invention, world-building and animation studio.
 ## Current features
 - **3D Studio:** procedural shapes, gears, shafts, terrain, water, figures, transforms, camera orbit and scene selection.
 - **Animation and video:** object keyframes, playback, imported GLB/FBX animation clips and browser canvas recording.
-- **AI assistant:** Claude, ChatGPT/OpenAI and Google Gemini provider adapters; free copy/paste workflow or direct API-key mode.
-- **Code Lab:** Python via Pyodide worker, JavaScript in a worker, C/C++ through Wandbox, lessons and a terminal.
+- **AI assistant:** Claude, ChatGPT/OpenAI and Google Gemini provider adapters; free copy/paste workflow or direct API-key mode. External MCP server starter allows compatible AI clients to inspect and control a paired Forge browser.
+- **Code Lab:** Python via Pyodide/WASM, JavaScript in a worker, and a live Wandbox compiler catalogue for C, C++, Rust, Go, Java, C#, Swift, Kotlin, Haskell, Fortran, Ruby, PHP, Perl, Lua, Scala and any additional language currently advertised by the compiler service. Includes compiler/version selection, stdin, diagnostics and terminal output.
 - **Code-to-scene:** Python and JavaScript can create Forge objects, set spin and keyframes, then preview the generated scene in Studio.
 - **Engineering labs:** engine, gear-train and beam teaching challenges.
 - **Blender workshop:** GitHub Codespaces setup for Blender, FreeCAD, OpenSCAD, Godot and compilers.
@@ -26,6 +26,18 @@ forge.keyframe("hero", 0, [0, 0, 0], [0, 0, 0])
 forge.keyframe("hero", 2, [3, 0, 0], [0, 180, 0])
 ``
 Run it, open Studio, press Play, then Record video. To animate a real character, import a rigged GLB or FBX containing animation clips.
+
+## External AI control (MCP)
+A starter MCP server is in `mcp-server/`. It exposes tools for pairing a Forge browser, inspecting the active scene, applying validated scene commands, running Python/JavaScript in the browser worker, and compiling/running programs through Wandbox.
+
+1. Deploy the MCP server as a persistent Node.js service with HTTPS/WSS.
+2. Set a long random `FORGE_MCP_TOKEN` and configure the same bearer token in the MCP client.
+3. Connect the MCP endpoint `/mcp` in a compatible client.
+4. Ask the agent to call `forge_pair_browser`; enter its one-time code in the Forge AI panel.
+
+This is a self-hosted integration starter, not a hosted connection already deployed for this repository. The current token-based setup is for trusted development; ChatGPT/Claude production connections may require the client's supported OAuth setup and review. Browser pairing is single-process/in-memory and needs a shared session broker for horizontal scaling. The user is prompted before external code execution or destructive scene changes.
+
+Forge can also call provider APIs from its own AI panel. This is a separate outbound path: it does not grant Forge access to a user's private ChatGPT, Claude or Gemini subscription/account. Provider API usage and consumer chat subscriptions are separate products.
 
 ## Important current limitations
 This is an incremental foundation, not yet a full professional CAD/film-production suite:
