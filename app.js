@@ -20,7 +20,14 @@ const $ = id => document.getElementById(id);
 const storageGet = key => { try { return localStorage.getItem(key); } catch { return null; } };
 const storageSet = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 const view = $('view');
-const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+let renderer = null;
+try {
+  renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+} catch (error) {
+  view.innerHTML = '<div class="panel"><h2>3D rendering is unavailable</h2><p>This browser could not create a WebGL 2 graphics context. Update Chrome, enable hardware acceleration, close other graphics-heavy tabs, then reload Forge. Your saved project data has not been changed.</p><p class="hint">If this device cannot provide WebGL 2, use Forge on a supported computer for 3D modelling and rendering.</p></div>';
+  console.error('barAngel Forge could not start its 3D renderer:', error);
+}
+if (renderer) {
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -537,3 +544,4 @@ else {
   add({type:'gear', id:'gearB', position:[2.4,0.3,0], rotation:[0,15,0], color:'#8e6cd1', params:{teeth:12, module:0.2}, spin:{axis:'y',rpm:-16}});
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+}
