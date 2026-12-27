@@ -58,15 +58,52 @@ onmessage=async e=>{
     const mine = worker; worker = null; setTimeout(() => mine.terminate(), 10000); jsWorker = mine;
   }
   let jsWorker = null;
-  async function compile(code, l) {
-    print('Compiling on Wandbox…');
+  let compilerCatalog = [];
+  const compilerPick = $('compilerPick');
+  const languageNames = {c:['c'],cpp:['c++','cpp'],rust:['rust'],go:['go'],java:['java'],csharp:['c#','csharp'],swift:['swift'],kotlin:['kotlin'],haskell:['haskell'],fortran:['fortran'],ruby:['ruby'],php:['php'],perl:['perl'],lua:['lua'],scala:['scala']};
+  async function loadCompilers() {
     try {
-      const r = await fetch('https://wandbox.org/api/compile.json', {method:'POST', headers:{'content-type':'application/json'},
-        body:JSON.stringify({compiler: l === 'c' ? 'gcc-head-c' : 'gcc-head', code, options:'warning'})});
-      if (!r.ok) throw new Error('status ' + r.status);
-      const j = await r.json();
-      print([j.compiler_error, j.program_output, j.program_error].filter(Boolean).join('\n') || `(no output, exit ${j.status})`);
-    } catch (e) { print(`Compiler not reachable (${e.message}). Use wandbox.org, or gcc in the cloud workshop.`); }
+      const response = await fetch('https://wandbox.org/api/list.json');
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      compilerCatalog = await response.json();
+      refreshCompilerChoices();
+    } catch (error) {
+      compilerPick.replaceChildren(new Option('Compiler catalogue unavailable', ''));
+      print('Could not load online compiler list: ' + error.message);
+    }
+  }
+  function refreshCompilerChoices() {
+    if (!compilerPick) return;
+    const names = languageNames[lang.value] || [];
+    const matches = compilerCatalog.filter(c => names.includes(String(c.language || '').toLowerCase()));
+    compilerPick.replaceChildren();
+    matches.sort((a,b) => {
+      const ah = /head/i.test(a.name + ' ' + a.display_name) ? 0 : 1;
+      const bh = /head/i.test(b.name + ' ' + b.display_name) ? 0 : 1;
+      return ah - bh || String(b.version).localeCompare(String(a.version));
+    });
+    matches.forEach(c => compilerPick.add(new Option(`${c.display_name || c.name} — ${c.version || ''}`, c.name)));
+    if (!matches.length) compilerPick.add(new Option('No hosted compiler for this language', ''));
+  }
+  loadCompilers();
+  async function compile(code, l) {
+    print('Compiling and running…');
+    try {
+      const compiler = compilerCatalog.find(c => c.name === compilerPick.value) ||
+        compilerCatalog.find(c => (languageNames[l] || []).includes(String(c.language || '').toLowerCase()));
+      if (!compiler) throw new Error('No compiler available for ' + l + '. Refresh the compiler catalogue or choose another language.');
+      const response = await fetch('https://wandbox.org/api/compile.json', {method:'POST', headers:{'content-type':'application/json'},
+        body:JSON.stringify({compiler:compiler.name, code, stdin:$('stdin')?.value || '', options:'warning'})});
+      if (!response.ok) throw new Error('Compiler service returned HTTP ' + response.status);
+      const result = await response.json();
+      print([
+        `Compiler: ${compiler.display_name || compiler.name} (${compiler.version || 'version not reported'})`,
+        result.compiler_error, result.program_output, result.program_error,
+        result.status ? 'Exit status: ' + result.status : ''
+      ].filter(Boolean).join('\n') || '(No output returned)');
+    } catch (error) {
+      print(`Compilation unavailable: ${error.message}\nDo not paste passwords, API keys or confidential source into public compiler services.`);
+    }
   }
 
   const groups = {};
@@ -85,10 +122,12 @@ onmessage=async e=>{
     if (current) lang.value = 'python';
     lang.disabled = !!current;
     $('task').textContent = current ? current.task : 'Write any program and tap Run.';
-    editor.value = get(key()) ?? (current ? current.start : STARTERS[lang.value]);
+    editor.value = get(key()) ?? (current ? current.start : (STARTERS[lang.value] || '// Start coding here\\n'));
     $('check').hidden = $('hint').hidden = !current;
   }
-  pick.onchange = lang.onchange = open; open();
+  pick.onchange = open;
+  lang.onchange = () => { open(); refreshCompilerChoices(); };
+  open();
   editor.oninput = () => set(key(), editor.value);
   editor.onkeydown = e => {
     if (e.key === 'Tab') { e.preventDefault(); editor.setRangeText('    ', editor.selectionStart, editor.selectionEnd, 'end'); }
