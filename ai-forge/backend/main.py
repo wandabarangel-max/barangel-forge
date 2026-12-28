@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
 COMFY_URL = os.getenv("COMFY_URL", "http://127.0.0.1:8188")
-TIMEOUT = int(os.getenv("AI_FORGE_TIMEOUT", "180"))\nAPI_TOKEN = os.getenv("AI_FORGE_API_TOKEN", "").strip()\nALLOWED_ORIGINS = [x.strip() for x in os.getenv("AI_FORGE_ALLOWED_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000").split(",") if x.strip()]
+TIMEOUT = int(os.getenv("AI_FORGE_TIMEOUT", "180"))\nAPI_TOKEN = os.getenv("AI_FORGE_API_TOKEN", "").strip()\nALLOWED_ORIGINS = [x.strip() for x in os.getenv("AI_FORGE_ALLOWED_ORIGINS", "https://wandabarangel-max.github.io,http://127.0.0.1:8000,http://localhost:8000").split(",") if x.strip()]
 
 app = FastAPI(
     title="barAngel Personal AI Forge",
