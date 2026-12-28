@@ -38,7 +38,7 @@ $("shotQueue")?.addEventListener("click",async()=>{
   const out=$("shotOutput");out.textContent="Validating workflow…";
   try{const prompt=JSON.parse($("shotWorkflow").value);if(!prompt||Array.isArray(prompt)||typeof prompt!=="object")throw new Error("Workflow must be a JSON object in ComfyUI API format.");
     const model_id=$("aiVideoModel")?.value || "minimax-h3";
-    const data=await request("/comfy/queue",{method:"POST",body:JSON.stringify({prompt,model_id})});out.textContent=JSON.stringify(data,null,2);
+    const data=await request("/comfy/queue",{method:"POST",body:JSON.stringify({prompt,model_id,h3_terms_accepted:$("h3TermsAccepted")?.checked===true})});out.textContent=JSON.stringify(data,null,2);
   }catch(e){out.textContent="Queue failed: "+e.message;}
 });
 $("shotClear")?.addEventListener("click",()=>{$("shotWorkflow").value="";$("shotPrompt").value="";show("shotOutput","Workflow cleared. No job submitted.");});
