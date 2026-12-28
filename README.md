@@ -82,3 +82,8 @@ GitHub Pages is enabled and the repository's Pages build/deploy pipeline has suc
 https://wandabarangel-max.github.io/barangel-forge/
 
 The redundant custom Pages workflow was removed because it attempted to configure Pages on every push and failed with an integration-permission error. GitHub's managed Pages pipeline is the single deployment path.
+
+
+## barAngel Personal AI Forge
+
+A new local-first AI subsystem has been added under [ai-forge/](ai-forge/README.md). It includes an Ubuntu installer, Ollama local-LLM API, film-plan generation endpoint, ComfyUI workflow gateway and Kaggle MCP client configuration example. The existing Forge studio and film tools remain in place. Read the hardware notes and setup steps before downloading large media models.
