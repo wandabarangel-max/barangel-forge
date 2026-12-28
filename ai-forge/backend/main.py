@@ -5,21 +5,29 @@ from typing import Any
 
 import requests
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.middleware.cors import CORSMiddleware\nfrom fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
-COMFY_URL = os.getenv("COMFY_URL", "http://127.0.0.1:8188")
-TIMEOUT = int(os.getenv("AI_FORGE_TIMEOUT", "180"))\nAPI_TOKEN = os.getenv("AI_FORGE_API_TOKEN", "").strip()\nALLOWED_ORIGINS = [x.strip() for x in os.getenv("AI_FORGE_ALLOWED_ORIGINS", "https://wandabarangel-max.github.io,http://127.0.0.1:8000,http://localhost:8000").split(",") if x.strip()]
+COMFY_URL = os.getenv("COMFY_URL", "http://127.0.0.1:8188").rstrip("/")
+TIMEOUT = int(os.getenv("AI_FORGE_TIMEOUT", "180"))
+API_TOKEN = os.getenv("AI_FORGE_API_TOKEN", "").strip()
+ALLOWED_ORIGINS = [
+    item.strip()
+    for item in os.getenv(
+        "AI_FORGE_ALLOWED_ORIGINS",
+        "https://wandabarangel-max.github.io,http://127.0.0.1:8000,http://localhost:8000",
+    ).split(",")
+    if item.strip()
+]
 
 app = FastAPI(
     title="barAngel Personal AI Forge",
-    version="0.1.0",
-    description="Local-first LLM, film planning and ComfyUI workflow gateway.",
+    version="0.2.0",
+    description="Film planning and ComfyUI workflow gateway for barAngel Forge.",
 )
-
-# Local development only. Add exact Forge origins when integrating the UI.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -27,6 +35,15 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type", "Authorization"],
 )
+
+
+@app.middleware("http")
+async def require_api_token(request: Request, call_next):
+    # Set AI_FORGE_API_TOKEN before exposing this API publicly.
+    if API_TOKEN and request.url.path not in {"/health", "/models", "/docs", "/openapi.json"}:
+        if request.headers.get("authorization", "") != f"Bearer {API_TOKEN}":
+            return JSONResponse(status_code=401, content={"detail": "Valid backend bearer token required."})
+    return await call_next(request)
 
 
 class ChatRequest(BaseModel):
@@ -74,13 +91,69 @@ def ollama_generate(prompt: str, system: str = "") -> str:
 @app.get("/health")
 def health():
     checks = {}
-    for name, url in (("ollama", f"{OLLAMA_URL}/api/tags"), ("comfyui", f"{COMFY_URL}/system_stats")):
+    for name, url in (
+        ("ollama", f"{OLLAMA_URL}/api/tags"),
+        ("comfyui", f"{COMFY_URL}/system_stats"),
+    ):
         try:
-            r = requests.get(url, timeout=4)
-            checks[name] = {"online": r.ok, "status": r.status_code}
+            response = requests.get(url, timeout=4)
+            checks[name] = {"online": response.ok, "status": response.status_code}
         except requests.RequestException:
             checks[name] = {"online": False}
     return {"service": "barAngel Personal AI Forge", "model": OLLAMA_MODEL, "checks": checks}
+
+
+@app.get("/models")
+def models():
+    return {
+        "video_models": [
+            {
+                "id": "minimax-h3",
+                "name": "MiniMax H3",
+                "role": ["text-to-video", "first-last-frame-to-video", "reference-to-video", "native-audio-video"],
+                "repository": "https://github.com/MiniMax-AI/MiniMax-H3",
+                "weights": "https://huggingface.co/MiniMaxAI/MiniMax-H3",
+                "status": "Primary candidate; Community License and hosted-service safeguards required",
+            },
+            {
+                "id": "freevideo-minimax-h3",
+                "name": "FreeVideo optimized H3 runtime",
+                "role": ["local-inference-optimization"],
+                "repository": "https://github.com/FlashML-org/FreeVideo",
+                "status": "Community runtime; advertised 8GB VRAM/16GB RAM is hardware-dependent",
+            },
+            {
+                "id": "seedance-2.0-hosted",
+                "name": "Seedance 2.0 (hosted)",
+                "role": ["multimodal-audio-video", "multi-shot"],
+                "repository": "https://seed.bytedance.com/en/blog/official-launch-of-seedance-2-0/",
+                "status": "Proprietary hosted option; no public weights found in official sources reviewed",
+            },
+            {
+                "id": "wan2.2-ti2v-5b",
+                "name": "Wan 2.2 TI2V-5B",
+                "role": ["text-to-video", "image-to-video"],
+                "repository": "https://github.com/Wan-Video/Wan2.2",
+                "status": "Workflow must be installed on inference host",
+            },
+            {
+                "id": "ltx-2.5",
+                "name": "LTX-2.5",
+                "role": ["audio-video", "multi-shot"],
+                "repository": "https://github.com/Lightricks/LTX-2",
+                "status": "Advanced GPU host; separate community weights licence",
+            },
+            {
+                "id": "hunyuanvideo-1.5",
+                "name": "HunyuanVideo-1.5",
+                "role": ["text-to-video", "image-to-video", "upscaling"],
+                "repository": "https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5",
+                "status": "GPU host with offload; review regional licence",
+            },
+        ],
+        "orchestrator": "ComfyUI",
+        "kaggle_role": "Research, datasets, notebook experiments and permitted artifacts; not persistent inference hosting",
+    }
 
 
 @app.post("/chat")
@@ -111,8 +184,8 @@ def director_plan(body: FilmRequest):
                 "camera": "movement and lens feel",
                 "visual_prompt": "detailed prompt for the video model",
                 "negative_prompt": "unwanted artifacts",
-                "continuity": "character, wardrobe, props and location continuity"
-            }]
+                "continuity": "character, wardrobe, props and location continuity",
+            }],
         }],
         "sound_design": ["ambience", "effects", "music direction"],
     }
@@ -126,23 +199,32 @@ def director_plan(body: FilmRequest):
         f"Film title: {body.title}\nGenre: {body.genre}\n"
         f"Target duration: {body.duration_minutes} minutes\nPremise: {body.premise}"
     )
-    raw = ollama_generate(prompt, "You are an expert film director and production planner. Output valid JSON only.")
+    raw = ollama_generate(
+        prompt,
+        "You are an expert film director and production planner. Output valid JSON only.",
+    )
     candidate = raw.strip()
     candidate = re.sub(r"^\s*```(?:json)?", "", candidate, flags=re.I)
     candidate = re.sub(r"```\s*$", "", candidate).strip()
     try:
         plan = json.loads(candidate)
-    except json.JSONDecodeError:
-        raise HTTPException(status_code=502, detail={"message": "The model did not return valid JSON. Retry or refine the brief.", "model_output": raw[:5000]})
+    except json.JSONDecodeError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail={"message": "The model did not return valid JSON. Retry or refine the brief.", "model_output": raw[:5000]},
+        ) from exc
     if not isinstance(plan, dict) or not isinstance(plan.get("scenes"), list):
         raise HTTPException(status_code=502, detail="Film plan schema is incomplete.")
-    return {"approved": False, "plan": plan, "notice": "Review and approve this plan before generating media."}
+    return {
+        "approved": False,
+        "plan": plan,
+        "notice": "Review and approve this plan before generating media.",
+    }
 
 
 @app.post("/comfy/queue")
 def comfy_queue(body: WorkflowRequest):
-    # The workflow is supplied by the user from ComfyUI's API export.
-    # No model-generated code is executed by this endpoint.
+    # Accepts a user-supplied ComfyUI API-format workflow only.
     try:
         response = requests.post(
             f"{COMFY_URL}/prompt",
