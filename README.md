@@ -24,6 +24,12 @@ python3 -m http.server
 ```
 Open http://localhost:8000.
 
+## Kaggle and multi-provider GPU labs
+
+The first importable GPU notebook is [barAngel Forge — Kaggle Video Generation Lab](ai-forge/kaggle/BarAngel_Forge_Kaggle_GPU_Lab.ipynb). It targets Wan 2.2 TI2V-5B on Kaggle GPU sessions, installs ComfyUI, fetches the model through ModelScope, and exports MP4 files into the Kaggle notebook output area. Hugging Face Spaces are not used as the GPU host.
+
+Deployment notes for [Kaggle, Colab, RunPod, Vast.ai, Modal and local Ubuntu](ai-forge/gpu-worker/PROVIDERS.md) describe how to use the same worker workflow across different GPU environments. The notebook is prepared in GitHub but has not yet been run or installed in the user's Kaggle account because no Kaggle account authorization is connected in this ChatGPT session.
+
 ## The 30-minute Forge film
 Open Studio and use the **Play 30-minute film** button to watch the scripted camera journey. Choose **Render 30-minute movie** to capture the live Three.js scene at 12 fps using a lower-bitrate WebM profile to reduce mobile storage use. When the render finishes, the WebM appears in the built-in player and is also downloaded. Keep the browser tab open during the 30-minute capture. The current showcase is a real-time procedural 3D render with ten chapters and a 30-minute camera/motion score. It is generated live in the browser, not a pre-rendered video file or a photorealistic offline render. An optional original ambient soundtrack is generated procedurally in the browser; dialogue and rigged digital actors are not yet included.
 
