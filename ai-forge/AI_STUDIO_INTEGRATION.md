@@ -11,7 +11,7 @@ Set these on the backend host:
 - `OLLAMA_URL`, `OLLAMA_MODEL` for an optional script/chat LLM.
 - `COMFY_URL` to a ComfyUI API endpoint on an eligible inference host.
 - `AI_FORGE_ALLOWED_ORIGINS` to a comma-separated list of exact website origins.
-- `AI_FORGE_API_TOKEN` to a strong random token if the API is exposed beyond localhost. Put it in a secret manager/environment variable, never in the static website.
+- `AI_FORGE_API_TOKEN` to a strong random token if the API is exposed beyond localhost. Put it in a secret manager/environment variable, never in the static website.\n- `MINIMAX_H3_SAFEGUARDS_READY=true` only after user terms, moderation, reporting, repeat-abuse response and operational safeguards are implemented and tested.\n- `MINIMAX_H3_TERRITORY_CONTROLS_READY=true` only after access and output handling are technically restricted to territories permitted by the current H3 Community License. Both flags default to false, so H3 jobs are blocked until the operator has completed these requirements.
 
 The current static site can open the AI Studio workspace and show model/host setup instructions. Before public multi-user production, add authenticated user sessions, per-user job isolation, durable job metadata, object storage, request quotas, CSRF/origin validation and signed asset URLs. Do not expose an unauthenticated ComfyUI endpoint.
 
