@@ -34,12 +34,55 @@ $("filmPlan")?.addEventListener("click",async()=>{
     out.textContent=JSON.stringify(data.plan||data,null,2);show("filmPlanStatus","Plan received. Review the story, characters and shots before submitting any generation workflow.");
   }catch(e){out.textContent="";show("filmPlanStatus","Could not generate plan: "+e.message);}
 });
+async function watchComfyJob(promptId){
+  const status=$("shotOutput");
+  const preview=$("shotPreview");
+  const download=$("shotDownload");
+  for(let attempt=0;attempt<360;attempt++){
+    await new Promise(resolve=>setTimeout(resolve,5000));
+    const history=await request("/comfy/history/"+encodeURIComponent(promptId),{method:"GET",headers:headers(false)});
+    const job=history[promptId] || Object.values(history)[0];
+    if(!job) continue;
+    const outputs=job.outputs || {};
+    const media=[];
+    for(const node of Object.values(outputs)){
+      for(const key of ["videos","gifs"]){
+        if(Array.isArray(node?.[key])) for(const file of node[key]) if(file?.filename) media.push(file);
+      }
+    }
+    if(media.length){
+      const file=media[0];
+      const params=new URLSearchParams({filename:file.filename,subfolder:file.subfolder||"",file_type:file.type||"output"});
+      const mediaUrl=apiBase()+"/comfy/view?"+params.toString();
+      const response=await fetch(mediaUrl,{headers:headers(false)});
+      if(!response.ok) throw new Error("Video export failed: HTTP "+response.status);
+      const blob=await response.blob();
+      const objectUrl=URL.createObjectURL(blob);
+      const name=(file.filename||"barangel-forge-video.mp4").replace(/[^A-Za-z0-9_.-]/g,"_");
+      if(preview){preview.src=objectUrl;preview.hidden=false;preview.load();}
+      if(download){download.href=objectUrl;download.download=name;download.hidden=false;}
+      else {const a=document.createElement("a");a.href=objectUrl;a.download=name;document.body.appendChild(a);a.click();a.remove();}
+      status.textContent="Generation complete. Video exported to your browser's Downloads. If Android asks, confirm Save/Download. You can also use the Download video button.";
+      return;
+    }
+    if(job.status?.status_str==="error" || job.status?.completed===false && job.status?.status_str==="error"){
+      throw new Error("ComfyUI reported a generation error. Check the host logs.");
+    }
+    status.textContent="Generation running… checking job "+(attempt+1)+"/360. Keep this page open.";
+  }
+  throw new Error("Timed out waiting for the render. The job may still be running on the GPU host; check ComfyUI history.");
+}
 $("shotQueue")?.addEventListener("click",async()=>{
   const out=$("shotOutput");out.textContent="Validating workflow…";
   try{const prompt=JSON.parse($("shotWorkflow").value);if(!prompt||Array.isArray(prompt)||typeof prompt!=="object")throw new Error("Workflow must be a JSON object in ComfyUI API format.");
     const model_id=$("aiVideoModel")?.value || "minimax-h3";
-    const data=await request("/comfy/queue",{method:"POST",body:JSON.stringify({prompt,model_id,h3_terms_accepted:$("h3TermsAccepted")?.checked===true})});out.textContent=JSON.stringify(data,null,2);
-  }catch(e){out.textContent="Queue failed: "+e.message;}
+    const data=await request("/comfy/queue",{method:"POST",body:JSON.stringify({prompt,model_id,h3_terms_accepted:$("h3TermsAccepted")?.checked===true})});
+    out.textContent="Job submitted: "+JSON.stringify(data,null,2);
+    const promptId=data.queue?.prompt_id || data.queue?.promptId;
+    if(!promptId) throw new Error("The host did not return a ComfyUI prompt ID.");
+    out.textContent+="\\nWaiting for completed video…";
+    await watchComfyJob(promptId);
+  }catch(e){out.textContent="Queue/export status: "+e.message;}
 });
 $("shotClear")?.addEventListener("click",()=>{$("shotWorkflow").value="";$("shotPrompt").value="";show("shotOutput","Workflow cleared. No job submitted.");});
 loadModels();
