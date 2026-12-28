@@ -4,14 +4,14 @@ import re
 from typing import Any
 
 import requests
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware\nfrom fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
 COMFY_URL = os.getenv("COMFY_URL", "http://127.0.0.1:8188")
-TIMEOUT = int(os.getenv("AI_FORGE_TIMEOUT", "180"))
+TIMEOUT = int(os.getenv("AI_FORGE_TIMEOUT", "180"))\nAPI_TOKEN = os.getenv("AI_FORGE_API_TOKEN", "").strip()\nALLOWED_ORIGINS = [x.strip() for x in os.getenv("AI_FORGE_ALLOWED_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000").split(",") if x.strip()]
 
 app = FastAPI(
     title="barAngel Personal AI Forge",
@@ -22,7 +22,7 @@ app = FastAPI(
 # Local development only. Add exact Forge origins when integrating the UI.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:8000", "http://localhost:8000"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
