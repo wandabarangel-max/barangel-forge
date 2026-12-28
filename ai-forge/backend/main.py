@@ -63,6 +63,7 @@ class FilmRequest(BaseModel):
 
 class WorkflowRequest(BaseModel):
     prompt: dict[str, Any]
+    model_id: str = Field(default="minimax-h3", max_length=80)
 
 
 def ollama_generate(prompt: str, system: str = "") -> str:
@@ -224,7 +225,13 @@ def director_plan(body: FilmRequest):
 
 @app.post("/comfy/queue")
 def comfy_queue(body: WorkflowRequest):
-    # Accepts a user-supplied ComfyUI API-format workflow only.
+    # Model selection is recorded as job metadata. The supplied ComfyUI graph
+    # must contain the matching model loader/checkpoint and custom nodes.
+    if body.model_id == "seedance-2.0-hosted":
+        raise HTTPException(status_code=400, detail="Seedance 2.0 is a hosted proprietary option, not a local ComfyUI checkpoint. Connect an authorized official provider integration separately.")
+    allowed = {"minimax-h3", "freevideo-minimax-h3", "wan2.2-ti2v-5b", "hunyuanvideo-1.5", "ltx-2.5"}
+    if body.model_id not in allowed:
+        raise HTTPException(status_code=400, detail="Unknown or unsupported local model target.")
     try:
         response = requests.post(
             f"{COMFY_URL}/prompt",
@@ -232,7 +239,7 @@ def comfy_queue(body: WorkflowRequest):
             timeout=30,
         )
         response.raise_for_status()
-        return response.json()
+        return {"target_model": body.model_id, "queue": response.json(), "notice": "The selected model is job metadata only; ensure the supplied ComfyUI workflow loads the matching model, weights and nodes."}
     except requests.RequestException as exc:
         raise HTTPException(status_code=502, detail=f"ComfyUI queue request failed: {exc}") from exc
 
