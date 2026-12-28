@@ -2,6 +2,12 @@
 
 This worker keeps heavy inference off the Android phone. The phone is the control and export client; GPU jobs run on a remote CUDA host.
 
+## Model selection and actual GPU fit
+
+Read [`MODEL_MATRIX.md`](MODEL_MATRIX.md) before selecting a runtime. The first Kaggle notebook targets Wan 2.2 TI2V-5B. A guarded H3 installer is provided at [`install-h3-preflight.sh`](install-h3-preflight.sh); it refuses to download the 42 GB asset set unless a single GPU has at least 48 GiB VRAM and the worker has 60 GiB free disk. Two T4 GPUs do not automatically pool VRAM. H3 on Kaggle T4 x2 is therefore a preflight/research attempt, not a supported promise.
+
+Seedance is documented as a hosted API adapter, not local weights: [`SEEDANCE_PROVIDER.md`](SEEDANCE_PROVIDER.md). It requires a user's own provider credentials stored server-side.
+
 ## Current H3 target
 
 - ComfyUI official MiniMax H3 text-to-video workflow.
@@ -23,7 +29,7 @@ Mount it read-write as `/data` on a Hugging Face Job or Sandbox. Store model fil
 Use a CUDA-enabled PyTorch container and a GPU with adequate VRAM/RAM. Mount the bucket at `/data`, then run:
 
 ```bash
-bash install-h3-comfyui.sh /data
+bash install-h3-preflight.sh /data
 ```
 
 The script checks CUDA before downloading weights. It deliberately does not install or start a paid GPU by itself.
