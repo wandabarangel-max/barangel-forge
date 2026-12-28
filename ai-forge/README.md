@@ -1,6 +1,6 @@
 # barAngel Personal AI Forge
 
-A local-first personal AI runtime for barAngel Forge. It adds a self-hosted language-model service, a ComfyUI media engine connection, and a script-to-film directing API without replacing the existing 3D studio, compiler lab, demo film, or MCP server.
+A personal AI runtime and integration guide for barAngel Forge. The website now includes an AI Studio control surface, balanced video-model registry and Kaggle Research Centre. This backend adds film planning and ComfyUI workflow routing without replacing the existing 3D studio, compiler lab, 30-minute demo film, or MCP server.
 
 ## What this subsystem does
 
