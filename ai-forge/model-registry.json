@@ -4,6 +4,47 @@
   "strategy": "balanced",
   "models": [
     {
+      "id": "freevideo-minimax-h3",
+      "name": "FreeVideo (MiniMax H3 optimized runtime)",
+      "developer": "FlashML community",
+      "role": [
+        "local-inference-optimization",
+        "video-generation"
+      ],
+      "priority": "hardware-accessibility",
+      "resolution": "Depends on H3 workflow and hardware",
+      "notes": "Community inference/runtime project for running H3 on constrained hardware; its README advertises 8GB VRAM and 16GB RAM. Treat this as a hardware-specific optimization claim, not a guarantee. Validate exact model variant, memory, speed and quality on the target GPU.",
+      "codeLicense": "Apache-2.0 (FreeVideo repository)",
+      "weightsLicense": "MiniMax H3 Community License applies to H3 weights and outputs",
+      "repo": "https://github.com/FlashML-org/FreeVideo",
+      "workflow": "FreeVideo runtime + MiniMax H3 checkpoints"
+    },
+    {
+      "id": "minimax-h3",
+      "name": "MiniMax H3",
+      "developer": "MiniMax",
+      "role": [
+        "text-to-video",
+        "first-last-frame-to-video",
+        "reference-to-video",
+        "video-editing",
+        "audio-video",
+        "motion-transfer"
+      ],
+      "priority": "primary",
+      "resolution": "768p native; 2K via H3-Regenerate-2K workflow",
+      "duration": "4–15 seconds per clip",
+      "frameRate": "24 fps",
+      "audio": "Native 32 kHz stereo",
+      "notes": "Promote to a primary model. FL2VA supports text and optional first/last frames; Ref2VA supports up to 9 images, 3 video clips and 3 audio clips as references. Native open weights are free under the MiniMax H3 Community License, but not unrestricted: territory exclusions, acceptable-use rules, hosted-service safeguards, UI attribution and a separate written authorization above US$20M annual product/service revenue apply. Context-IR and full 2K workflow include hosted components.",
+      "codeLicense": "MiniMax H3 Community License (not OSI Apache/MIT)",
+      "weightsLicense": "Royalty-free community licence; read territorial and commercial conditions",
+      "repo": "https://github.com/MiniMax-AI/MiniMax-H3",
+      "weights": "https://huggingface.co/MiniMaxAI/MiniMax-H3",
+      "workflow": "Official ComfyUI templates / Diffusers / SGLang / vLLM",
+      "deployment": "GPU host; benchmark before choosing quantization"
+    },
+    {
       "id": "wan2.2-ti2v-5b",
       "name": "Wan 2.2 TI2V-5B",
       "developer": "Wan-AI",
@@ -53,6 +94,24 @@
       "weightsLicense": "See official model terms and regional restrictions",
       "repo": "https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5",
       "workflow": "Official pipeline / ComfyUI"
+    },
+    {
+      "id": "seedance-2.0-hosted",
+      "name": "Seedance 2.0 (hosted / proprietary)",
+      "developer": "ByteDance Seed",
+      "role": [
+        "text-image-audio-video-to-video",
+        "multi-shot",
+        "audio-video",
+        "video-editing"
+      ],
+      "priority": "optional-hosted",
+      "resolution": "Up to 15 seconds; service-dependent",
+      "notes": "Likely the viral Chinese model you remember: highly realistic multi-subject motion and multimodal reference control. ByteDance documents the capability, but no public downloadable model weights were found in the official sources reviewed. Treat it as an optional hosted provider, not a free open model; API access, pricing and regional availability must be checked before integration.",
+      "codeLicense": "Proprietary hosted service",
+      "weightsLicense": "No public weights/license found in official sources reviewed",
+      "repo": "https://seed.bytedance.com/en/blog/official-launch-of-seedance-2-0/",
+      "workflow": "Official hosted service/API only, if available and approved"
     }
   ]
 }
