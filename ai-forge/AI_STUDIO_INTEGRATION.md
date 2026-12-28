@@ -17,3 +17,13 @@ The current static site can open the AI Studio workspace and show model/host set
 
 ## Production film workflow
 Treatment → screenplay → character/location bible → storyboard → short shots → continuity review → dialogue/voice/music → edit and encode. Store prompt, seed, model revision, licence/provenance, settings and output references for every shot.
+
+## Added video model integrations
+
+- **MiniMax H3** is now the lead model in the registry. The official FL2VA and Ref2VA checkpoints support text/first-last-frame and multimodal reference-to-video workflows. Import the official ComfyUI templates or use the official inference examples, then make sure the chosen ComfyUI API workflow loads the exact H3 checkpoint and required custom nodes.
+- **FreeVideo** is listed as an H3 runtime optimization, not a new checkpoint. Its repository advertises 8GB VRAM / 16GB RAM operation on supported configurations; benchmark rather than assuming that every H3 workflow fits. The runtime's Apache-2.0 code licence does not replace the H3 model licence.
+- **Seedance 2.0** is listed as a hosted-only comparison because no public downloadable weights or open model licence were found in the official sources reviewed. It is deliberately not sent to the local ComfyUI queue. Add a separate official provider adapter only after confirming API access, current pricing, regional availability and terms.
+
+### MiniMax H3 licence gate
+
+Before exposing H3 in a multi-user hosted product, review the full current [MiniMax H3 Community License](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) and acceptable-use policy. The current licence excludes the EU, UK, South Korea and US from its applicable territory; it also requires appropriate user terms and safeguards for hosted generation, prominent “MiniMax H3” UI attribution for commercial products, and prior written authorization if the commercial product/service exceeds US$20M annual revenue. H3 outputs may not be used to train or improve other AI models. Do not treat “open weights” as unrestricted or assume the hosted Context-IR / full 2K workflow is free.
