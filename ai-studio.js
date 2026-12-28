@@ -13,11 +13,13 @@ async function request(path, options={}) {
 async function loadModels(){
   const root=location.pathname.replace(/[^/]*$/,"");
   const target=new URL("ai-forge/model-registry.json",location.href);
-  const host=$("aiModelRegistry");\n  const modelSelect=$("aiVideoModel");
+  const host=$("aiModelRegistry");
+  const modelSelect=$("aiVideoModel");
   try{
     const res=await fetch(target); if(!res.ok) throw new Error("Model registry unavailable");
     const registry=await res.json();
-    if(modelSelect){modelSelect.innerHTML=registry.models.filter(m=>m.id!=="seedance-2.0-hosted").map(m=>`<option value="${m.id}">${m.name}</option>`).join("");}\n    host.innerHTML=registry.models.map(m=>`<div class="ai-model-entry"><div><b>${m.name}</b><small>${m.developer} · ${m.priority} · ${m.resolution}</small></div><p>${m.notes}</p><small>Code: ${m.codeLicense} · Weights: ${m.weightsLicense}</small><a href="${m.repo}" target="_blank" rel="noopener">Official repository ↗</a></div>`).join("");
+    if(modelSelect){modelSelect.innerHTML=registry.models.filter(m=>m.id!=="seedance-2.0-hosted").map(m=>`<option value="${m.id}">${m.name}</option>`).join("");}
+    host.innerHTML=registry.models.map(m=>`<div class="ai-model-entry"><div><b>${m.name}</b><small>${m.developer} · ${m.priority} · ${m.resolution}</small></div><p>${m.notes}</p><small>Code: ${m.codeLicense} · Weights: ${m.weightsLicense}</small><a href="${m.repo}" target="_blank" rel="noopener">Official repository ↗</a></div>`).join("");
   }catch(e){host.textContent=e.message;}
 }
 $("aiForgeConnect")?.addEventListener("click",async()=>{
@@ -35,9 +37,11 @@ $("filmPlan")?.addEventListener("click",async()=>{
 $("shotQueue")?.addEventListener("click",async()=>{
   const out=$("shotOutput");out.textContent="Validating workflow…";
   try{const prompt=JSON.parse($("shotWorkflow").value);if(!prompt||Array.isArray(prompt)||typeof prompt!=="object")throw new Error("Workflow must be a JSON object in ComfyUI API format.");
-    const model_id=$("aiVideoModel")?.value || "minimax-h3";\n    const data=await request("/comfy/queue",{method:"POST",body:JSON.stringify({prompt,model_id})});out.textContent=JSON.stringify(data,null,2);
+    const model_id=$("aiVideoModel")?.value || "minimax-h3";
+    const data=await request("/comfy/queue",{method:"POST",body:JSON.stringify({prompt,model_id})});out.textContent=JSON.stringify(data,null,2);
   }catch(e){out.textContent="Queue failed: "+e.message;}
 });
 $("shotClear")?.addEventListener("click",()=>{$("shotWorkflow").value="";$("shotPrompt").value="";show("shotOutput","Workflow cleared. No job submitted.");});
 loadModels();
-\n$("aiVideoModel")?.addEventListener("change",()=>{const id=$("aiVideoModel").value;const notes={"minimax-h3":"MiniMax H3 weights are open under a Community License. Your ComfyUI workflow must include H3 nodes/checkpoints; hosted-service safeguards and territorial terms apply.","freevideo-minimax-h3":"FreeVideo is an optimized runtime, not a separate model checkpoint. Install it and the MiniMax H3 weights on the inference host; verify hardware requirements.","wan2.2-ti2v-5b":"Wan 2.2 TI2V-5B must already be installed on the inference host and selected in the workflow checkpoint nodes.","hunyuanvideo-1.5":"HunyuanVideo-1.5 must already be installed on the inference host and selected in the workflow nodes.","ltx-2.5":"LTX-2.5 must already be installed on the inference host; review its separate weights licence."};show("shotModelNotice",notes[id]||"Install and select the matching model in your workflow.");});\n
+
+$("aiVideoModel")?.addEventListener("change",()=>{const id=$("aiVideoModel").value;const notes={"minimax-h3":"MiniMax H3 weights are open under a Community License. Your ComfyUI workflow must include H3 nodes/checkpoints; hosted-service safeguards and territorial terms apply.","freevideo-minimax-h3":"FreeVideo is an optimized runtime, not a separate model checkpoint. Install it and the MiniMax H3 weights on the inference host; verify hardware requirements.","wan2.2-ti2v-5b":"Wan 2.2 TI2V-5B must already be installed on the inference host and selected in the workflow checkpoint nodes.","hunyuanvideo-1.5":"HunyuanVideo-1.5 must already be installed on the inference host and selected in the workflow nodes.","ltx-2.5":"LTX-2.5 must already be installed on the inference host; review its separate weights licence."};show("shotModelNotice",notes[id]||"Install and select the matching model in your workflow.");});
