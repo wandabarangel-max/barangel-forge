@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "updated": "2026-12-28",
+  "strategy": "balanced",
+  "models": [
+    {
+      "id": "wan2.2-ti2v-5b",
+      "name": "Wan 2.2 TI2V-5B",
+      "developer": "Wan-AI",
+      "role": [
+        "text-to-video",
+        "image-to-video"
+      ],
+      "priority": "primary",
+      "resolution": "720p / 24 fps",
+      "notes": "Best first candidate for a balanced shot-by-shot workflow. Official repo describes the 5B hybrid model; practical use still requires a substantial GPU (official guidance mentions RTX 4090-class hardware).",
+      "codeLicense": "Check upstream repository license before deployment",
+      "weightsLicense": "Check the exact checkpoint terms before commercial use",
+      "repo": "https://github.com/Wan-Video/Wan2.2",
+      "workflow": "ComfyUI or official inference"
+    },
+    {
+      "id": "ltx-2.5",
+      "name": "LTX-2.5",
+      "developer": "Lightricks",
+      "role": [
+        "text-to-video",
+        "image-to-video",
+        "audio-video",
+        "multi-shot"
+      ],
+      "priority": "advanced",
+      "resolution": "Model-dependent",
+      "notes": "Strong candidate for synchronized audio/video and native multi-shot continuity. Large 22B family; route to a suitable GPU host, not a phone.",
+      "codeLicense": "Apache-2.0",
+      "weightsLicense": "LTX-2.x Community License; review revenue, entity and fine-tune terms",
+      "repo": "https://github.com/Lightricks/LTX-2",
+      "workflow": "Official pipeline / ComfyUI"
+    },
+    {
+      "id": "hunyuanvideo-1.5",
+      "name": "HunyuanVideo-1.5",
+      "developer": "Tencent Hunyuan",
+      "role": [
+        "text-to-video",
+        "image-to-video",
+        "upscaling"
+      ],
+      "priority": "secondary",
+      "resolution": "480p / 720p with 1080p super-resolution options",
+      "notes": "8.3B model family; official documentation states 14GB minimum with offloading. Verify regional and commercial license restrictions before use.",
+      "codeLicense": "See official repository LICENSE",
+      "weightsLicense": "See official model terms and regional restrictions",
+      "repo": "https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5",
+      "workflow": "Official pipeline / ComfyUI"
+    }
+  ]
+}
