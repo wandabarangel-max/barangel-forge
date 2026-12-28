@@ -110,6 +110,14 @@ Open-source model weights are not all under the same licence. Check commercial-u
 
 The first executable GPU target is the Kaggle notebook at [`kaggle/BarAngel_Forge_Kaggle_GPU_Lab.ipynb`](kaggle/BarAngel_Forge_Kaggle_GPU_Lab.ipynb). It targets Wan 2.2 TI2V-5B because it is a more realistic fit for Kaggle T4-class sessions than the larger H3 model. The notebook installs ComfyUI, downloads model files through ModelScope, provides an optional temporary phone-access tunnel, and exports completed MP4s into `/kaggle/working/forge_exports`. It is prepared but has not yet been run inside the user's Kaggle account.
 
+## Multi-model GPU deployment
+
+The worker model matrix is in [`gpu-worker/MODEL_MATRIX.md`](gpu-worker/MODEL_MATRIX.md). Kaggle remains the first free notebook target for Wan 2.2; Wan 2.1 1.3B, LTX-Video 2B and CogVideoX-2B are candidate lower-footprint model families to validate by short test renders. Actual free GPU assignment and quota vary by provider.
+
+MiniMax H3 has an official local checkpoint, but its current quantized ComfyUI asset set is about 42 GB and the H3 deployment example uses multiple GPUs. Forge now includes a guarded installer (`gpu-worker/install-h3-preflight.sh`) that checks single-GPU VRAM and free disk before downloading. Kaggle T4 x2 should not be described as an H3-ready deployment.
+
+Seedance is available in Forge's architecture as a **hosted provider adapter only**, not as a Kaggle checkpoint. See [`gpu-worker/SEEDANCE_PROVIDER.md`](gpu-worker/SEEDANCE_PROVIDER.md). It needs an API key stored in server-side secrets; no key is committed and no API endpoint or price is guessed.
+
 ## Kaggle MCP
 
 Kaggle's official MCP endpoint is `https://www.kaggle.com/mcp`. It exposes Kaggle notebook, competition, dataset, model and benchmark operations in compatible MCP clients. This repository documents the connection; it does not embed Kaggle credentials or claim that ChatGPT's current plugin connection is already active.
