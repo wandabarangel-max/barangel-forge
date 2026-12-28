@@ -8,6 +8,8 @@ A personal AI runtime and integration guide for barAngel Forge. The website now 
 - **AI assistant API:** FastAPI exposes local chat and film-planning endpoints.
 - **Image/video generation:** ComfyUI runs workflows and models locally. Add model-specific workflow JSON through its UI/API.
 - **Film director:** turn a concept into a structured film treatment and shot list; revise it before generation.
+- **Kaggle GPU video lab:** an importable notebook installs ComfyUI and Wan 2.2 TI2V-5B on a Kaggle GPU, then saves MP4 exports to notebook output. See `kaggle/BarAngel_Forge_Kaggle_GPU_Lab.ipynb`.
+- **Other GPU providers:** deployment notes cover Colab, RunPod, Vast.ai, Modal and local Ubuntu in `gpu-worker/PROVIDERS.md`.
 - **Kaggle research bridge:** Kaggle's official remote MCP server can be configured in a compatible MCP client at https://www.kaggle.com/mcp.
 - **Safety:** the API binds to localhost, never executes model-generated shell commands, and requires a human to review film plans and ComfyUI workflows.
 
@@ -103,6 +105,10 @@ Do not expect one prompt to create a coherent feature film in a single pass. Gen
 - assemble and mix with FFmpeg or a professional editor.
 
 Open-source model weights are not all under the same licence. Check commercial-use, attribution, derivative and redistribution terms before publishing or selling generated work.
+
+## Kaggle GPU Lab
+
+The first executable GPU target is the Kaggle notebook at [`kaggle/BarAngel_Forge_Kaggle_GPU_Lab.ipynb`](kaggle/BarAngel_Forge_Kaggle_GPU_Lab.ipynb). It targets Wan 2.2 TI2V-5B because it is a more realistic fit for Kaggle T4-class sessions than the larger H3 model. The notebook installs ComfyUI, downloads model files through ModelScope, provides an optional temporary phone-access tunnel, and exports completed MP4s into `/kaggle/working/forge_exports`. It is prepared but has not yet been run inside the user's Kaggle account.
 
 ## Kaggle MCP
 
