@@ -14,6 +14,8 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
 COMFY_URL = os.getenv("COMFY_URL", "http://127.0.0.1:8188").rstrip("/")
 TIMEOUT = int(os.getenv("AI_FORGE_TIMEOUT", "180"))
 API_TOKEN = os.getenv("AI_FORGE_API_TOKEN", "").strip()
+MINIMAX_H3_SAFEGUARDS_READY = os.getenv("MINIMAX_H3_SAFEGUARDS_READY", "false").lower() == "true"
+MINIMAX_H3_TERRITORY_CONTROLS_READY = os.getenv("MINIMAX_H3_TERRITORY_CONTROLS_READY", "false").lower() == "true"
 ALLOWED_ORIGINS = [
     item.strip()
     for item in os.getenv(
@@ -64,6 +66,7 @@ class FilmRequest(BaseModel):
 class WorkflowRequest(BaseModel):
     prompt: dict[str, Any]
     model_id: str = Field(default="minimax-h3", max_length=80)
+    h3_terms_accepted: bool = False
 
 
 def ollama_generate(prompt: str, system: str = "") -> str:
@@ -227,6 +230,11 @@ def director_plan(body: FilmRequest):
 def comfy_queue(body: WorkflowRequest):
     # Model selection is recorded as job metadata. The supplied ComfyUI graph
     # must contain the matching model loader/checkpoint and custom nodes.
+    if body.model_id in {"minimax-h3", "freevideo-minimax-h3"}:
+        if not (MINIMAX_H3_SAFEGUARDS_READY and MINIMAX_H3_TERRITORY_CONTROLS_READY):
+            raise HTTPException(status_code=503, detail="MiniMax H3 generation is locked until the operator configures and tests required hosted-service safeguards and territorial controls.")
+        if not body.h3_terms_accepted:
+            raise HTTPException(status_code=403, detail="Review and accept the MiniMax H3 Community License before submitting an H3 workflow.")
     if body.model_id == "seedance-2.0-hosted":
         raise HTTPException(status_code=400, detail="Seedance 2.0 is a hosted proprietary option, not a local ComfyUI checkpoint. Connect an authorized official provider integration separately.")
     allowed = {"minimax-h3", "freevideo-minimax-h3", "wan2.2-ti2v-5b", "hunyuanvideo-1.5", "ltx-2.5"}
