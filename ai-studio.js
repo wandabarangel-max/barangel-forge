@@ -60,7 +60,7 @@ async function watchComfyJob(promptId){
       const objectUrl=URL.createObjectURL(blob);
       const name=(file.filename||"barangel-forge-video.mp4").replace(/[^A-Za-z0-9_.-]/g,"_");
       if(preview){preview.src=objectUrl;preview.hidden=false;preview.load();}
-      if(download){download.href=objectUrl;download.download=name;download.hidden=false;}
+      if(download){download.href=objectUrl;download.download=name;download.hidden=false;download.click();}
       else {const a=document.createElement("a");a.href=objectUrl;a.download=name;document.body.appendChild(a);a.click();a.remove();}
       status.textContent="Generation complete. Video exported to your browser's Downloads. If Android asks, confirm Save/Download. You can also use the Download video button.";
       return;
