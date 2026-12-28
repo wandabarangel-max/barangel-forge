@@ -6,7 +6,7 @@ from typing import Any
 import requests
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
@@ -250,6 +250,40 @@ def comfy_queue(body: WorkflowRequest):
         return {"target_model": body.model_id, "queue": response.json(), "notice": "The selected model is job metadata only; ensure the supplied ComfyUI workflow loads the matching model, weights and nodes."}
     except requests.RequestException as exc:
         raise HTTPException(status_code=502, detail=f"ComfyUI queue request failed: {exc}") from exc
+
+
+@app.get("/comfy/view")
+def comfy_view(filename: str, subfolder: str = "", file_type: str = "output"):
+    # Proxy generated media through the authenticated Forge API. Restrict paths
+    # to simple relative names so this endpoint cannot read arbitrary host files.
+    if not re.fullmatch(r"[A-Za-z0-9_. -]{1,180}", filename) or filename in {".", ".."}:
+        raise HTTPException(status_code=400, detail="Invalid media filename.")
+    if subfolder and (
+        not re.fullmatch(r"[A-Za-z0-9_./ -]{1,240}", subfolder)
+        or any(part in {"", ".", ".."} for part in subfolder.split("/"))
+    ):
+        raise HTTPException(status_code=400, detail="Invalid media subfolder.")
+    if file_type not in {"output", "temp"}:
+        raise HTTPException(status_code=400, detail="Unsupported ComfyUI media type.")
+    try:
+        upstream = requests.get(
+            f"{COMFY_URL}/view",
+            params={"filename": filename, "subfolder": subfolder, "type": file_type},
+            stream=True,
+            timeout=(10, 120),
+        )
+        if not upstream.ok:
+            upstream.close()
+            raise HTTPException(status_code=upstream.status_code, detail="ComfyUI media is not ready.")
+        media_type = upstream.headers.get("content-type", "application/octet-stream")
+        safe_name = re.sub(r"[^A-Za-z0-9_.-]", "_", filename)
+        return StreamingResponse(
+            upstream.iter_content(chunk_size=1024 * 256),
+            media_type=media_type,
+            headers={"Content-Disposition": f'attachment; filename="{safe_name}"'},
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(status_code=502, detail=f"ComfyUI media retrieval failed: {exc}") from exc
 
 
 @app.get("/comfy/history/{prompt_id}")
